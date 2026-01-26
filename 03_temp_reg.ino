@@ -1,4 +1,6 @@
 /* -------------------------------------------------------------------------- */
+// Copyright (c) Nikola Vukićević 2025.
+/* -------------------------------------------------------------------------- */
 void regulateTemperature(struct SolderingStation &station) {
     getTempReadout(station);
     getTempTrend(station);
