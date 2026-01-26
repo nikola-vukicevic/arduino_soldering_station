@@ -1,4 +1,6 @@
 /* -------------------------------------------------------------------------- */
+// Copyright (c) Nikola Vukićević 2025.
+/* -------------------------------------------------------------------------- */
 void drawDefault(struct SolderingStation &station, Adafruit_SH1106 &display) {
     
     display.clearDisplay();
