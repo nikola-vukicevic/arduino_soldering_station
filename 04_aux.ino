@@ -1,4 +1,6 @@
 /* -------------------------------------------------------------------------- */
+// Copyright (c) Nikola Vukićević 2025.
+/* -------------------------------------------------------------------------- */
 void getFps(unsigned long &counter, unsigned long &previousMilliseconds, unsigned g) {
     #ifdef SERIAL_MESSAGES_FPS
     unsigned milliseconds = millis();
