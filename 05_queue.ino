@@ -1,4 +1,6 @@
 /* -------------------------------------------------------------------------- */
+// Copyright (c) Nikola Vukićević 2025.
+/* -------------------------------------------------------------------------- */
 #ifdef SAMPLE_SMOOTHING
 void initQueue(struct StationQueue *q, int size) {
 	q->size  = size;
