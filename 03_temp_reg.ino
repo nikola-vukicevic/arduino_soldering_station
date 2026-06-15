@@ -29,7 +29,9 @@ void getTempReadout(struct SolderingStation &station) {
 
     // Serial.println(abs(station.tempMeasured - station.previousTempMeasured));
     if (abs(station.tempMeasured - station.previousTempMeasured) >= TEMP_DIFF_BEEP) {
+        #ifdef SERIAL_MESSAGES_BUZZER
         Serial.println("BOOM");
+        #endif
         beep(station, TIMER_BUZZER_SHORT);
     }
 

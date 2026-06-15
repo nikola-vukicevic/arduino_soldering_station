@@ -9,9 +9,9 @@ void initSensorsInfo(struct SolderingStation &station) {
 
     sprintf(SENSOR_01.name, "A1321");
 	SENSOR_01.tempRef     = SENSOR_TEMP_REF;
-    SENSOR_01.adcRef      = 485.0;
-    SENSOR_01.slopeLow    = 0.920; // 1.0575;
-    SENSOR_01.slopeHigh   = 0.975;
+    SENSOR_01.adcRef      = 498.0;
+    SENSOR_01.slopeLow    = 0.957; // 1.027; 1.0575;
+    SENSOR_01.slopeHigh   = 0.985;
     SENSOR_01.calibration = 0;
 
 	/* ----- SENSOR #2 (A1322) ----- */	
@@ -20,9 +20,9 @@ void initSensorsInfo(struct SolderingStation &station) {
 
     sprintf(SENSOR_02.name, "A1322");
     SENSOR_02.tempRef     = SENSOR_TEMP_REF;
-	SENSOR_02.adcRef      = 430;
-    SENSOR_02.slopeLow    = 0.772;
-    SENSOR_02.slopeHigh   = 0.375;
+	SENSOR_02.adcRef      = 445;
+    SENSOR_02.slopeLow    = 0.775;
+    SENSOR_02.slopeHigh   = 0.405;
     SENSOR_02.calibration = 0;
 
     #ifndef SAMPLE_SMOOTHING
@@ -93,10 +93,12 @@ void initTimersInfo(struct SolderingStation &station) {
 /* -------------------------------------------------------------------------- */
 void readPin_A() {
     readPins(Station);
+    wdt_reset();
 }
 /* -------------------------------------------------------------------------- */
 void readPin_B() {
     readPins(Station);
+    wdt_reset();
 }
 /* -------------------------------------------------------------------------- */
 void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
@@ -371,7 +373,9 @@ void selectSensor(int8_t tick, struct SolderingStation &station) {
 /* -------------------------------------------------------------------------- */
 void beep(struct SolderingStation &station, uint8_t duration) {
     station.timerBuzzer = duration;
+    #ifdef SERIAL_MESSAGES_BUZZER
     Serial.println(station.timerBuzzer);
+    #endif
     digitalWrite(PIN_BUZZER, LOW);
 }
 /* -------------------------------------------------------------------------- */
@@ -382,7 +386,9 @@ void killBeep() {
 void checkBuzzer(struct SolderingStation &station) {
     if (station.timerBuzzer > 0) {
         station.timerBuzzer--;
+        #ifdef SERIAL_MESSAGES_BUZZER
         Serial.println(station.timerBuzzer);
+        #endif
     } else {
         station.timerBuzzer = 0;
         killBeep();

@@ -1,6 +1,18 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
+void drawDemo(struct SolderingStation &station, Adafruit_SH1106 &display) {
+    
+    display.clearDisplay();
+
+    // display.setFont(&FreeMono9pt7b);
+    display.setTextColor(WHITE);
+
+    display.drawRect(0, 0, 128, 64, WHITE);
+    
+    display.display();
+}
+/* -------------------------------------------------------------------------- */
 void drawDefault(struct SolderingStation &station, Adafruit_SH1106 &display) {
     
     display.clearDisplay();
@@ -127,7 +139,7 @@ void drawNoTip(struct SolderingStation &station, Adafruit_SH1106 &display) {
     display.setCursor(0, 36);
     
     // display.print("Time out      (");
-    display.print("> No tip!");
+    display.print("> NO TIP!");
 
     display.display();
 }
