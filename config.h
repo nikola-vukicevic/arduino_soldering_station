@@ -2,6 +2,7 @@
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
 #include <Adafruit_SH1106.h>
+#include <avr/wdt.h>
 /* -------------------------------------------------------------------------- */
 #define OLED_DRAW
 // #define IRON_DEBUG
@@ -9,6 +10,7 @@
 // #define DRAW_COUNTER
 #define DRAW_CLOCK
 #define SERIAL_MESSAGES_FPS
+#define SERIAL_MESSAGES_BUZZER
 // #define SAMPLE_SMOOTHING
 // #define SERIAL_MESSAGES_DEBUG
 // #define SERIAL_MESSAGES_INFO
@@ -57,7 +59,7 @@
 #define TIMER_SET_C_DEF     1600   // Default time (ms) for exiting calibration mode
 #define TIMER_SEL_S_DEF     1600   // Default time (ms) for exiting select sensor mode
 #define TIMER_SENS_DEF      800    // Default time (ms) for entering select sensor mode
-#define TIMER_INACTIVE_DEF  600000 // Default time (ms) for entering inactive mode (15 min)
+#define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
 /* Display */
@@ -74,8 +76,8 @@
 #endif
 /* -------------------------------------------------------------------------- */
 struct Timer {
-    unsigned long time;
-    unsigned long currentMillis, previousMillis;
+    uint32_t time;
+    uint32_t currentMillis, previousMillis;
     boolean trigger;
 };
 /* -------------------------------------------------------------------------- */
@@ -122,8 +124,8 @@ struct SolderingStation {
     uint8_t  previousClick;
     uint8_t  isHeaterOn;
     uint8_t  isLedOn;
-    int16_t tempMeasured;
-    int16_t previousTempMeasured;
+    int16_t  tempMeasured;
+    int16_t  previousTempMeasured;
     uint16_t tempDisplay;
     uint16_t previousTempDisplay;
     int8_t   tempTrend;
@@ -140,7 +142,7 @@ struct SolderingStation {
                    // 4 - select sensor
                    // 5 - inactive
     uint8_t previousMode;
-    unsigned long initMillis;
+    uint32_t initMillis;
     struct StationClock clock;
     struct SensorInfo *currentSensor;
     struct SensorInfo *sensors[SENSOR_COUNT];

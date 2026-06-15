@@ -3,18 +3,19 @@
 /* -------------------------------------------------------------------------- */
 #include "config.h"
 /* -------------------------------------------------------------------------- */
-// Adafruit_SH1106G Display = Adafruit_SH1106G(128, 64, &Wire, -1);
+// Adafruit_SH1106G Display = Adafruit_SH1106G(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Adafruit_SH1106 Display(OLED_RESET);
 struct SolderingStation Station;
 struct SensorInfo SENSOR_01;
 struct SensorInfo SENSOR_02;
-#ifndef SAMPLE_SMOOTHING
 struct SensorInfo SENSOR_03;
+#ifndef SAMPLE_SMOOTHING
+// struct SensorInfo SENSOR_03;
 // struct SensorInfo SENSOR_04;
 // struct SensorInfo SENSOR_05;
 #endif
 // struct StationClock Clock;
-unsigned long Counter, CounterFps, PreviousMilliseconds;
+uint32_t Counter, CounterFps, PreviousMilliseconds;
 /* -------------------------------------------------------------------------- */
 void setup() {
     #ifndef IRON_LIVE
@@ -67,6 +68,8 @@ void setup() {
     Station.tempToleranceDown    = TEMP_TOLERANCE_DOWN;
     Station.initMillis           = millis();
 
+    wdt_enable(WDTO_2S);
+
     // delay(PWUP_DELAY);
     // delay(2000);
     Display.begin();
@@ -100,5 +103,7 @@ void loop() {
     }
 
     Counter++;
+    
+    wdt_reset();
 }
 /* -------------------------------------------------------------------------- */
