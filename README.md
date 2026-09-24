@@ -16,4 +16,4 @@ v1.0:
 
 ## Schematic
 
-<img width="551" height="781" alt="489265297-b26ba420-c6bb-4261-af55-643a9ab69f15" src="https://github.com/user-attachments/assets/90c02aaa-defa-4cf0-962f-22442b10fd52" />
+<img width="751" height="781" alt="schematics" src="https://github.com/user-attachments/assets/4d2e30ee-2076-44c6-884f-7cf0c437101b" />
