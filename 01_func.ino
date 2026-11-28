@@ -4,30 +4,32 @@
 void initSensorsInfo(struct SolderingStation &station) {
 
 	/* ----- SENSOR #1 (A1321) ----- */
+#ifdef SENSOR_EXISTS_01
 
     station.sensors[0] = &SENSOR_01;
 
-    sprintf(SENSOR_01.name, "A1321");
+    sprintf(SENSOR_01.name, "A21-1");
 	SENSOR_01.tempRef     = SENSOR_TEMP_REF;
-    SENSOR_01.adcRef      = 498.0;
-    SENSOR_01.slopeLow    = 0.957; // 1.027; 1.0575;
-    SENSOR_01.slopeHigh   = 0.985;
-    SENSOR_01.calibration = 0;
+    SENSOR_01.adcRef      = A1321_1_ADC_REF;
+    SENSOR_01.slopeLow    = A1321_1_SLOPE_LOW; // 1.027; 1.0575;
+    SENSOR_01.slopeHigh   = A1321_1_SLOPE_HIGH;
+    SENSOR_01.calibration = A1321_1_CALIBRATION;
+#endif
 
 	/* ----- SENSOR #2 (A1322) ----- */	
-
+#ifdef SENSOR_EXISTS_02
     station.sensors[1] = &SENSOR_02;
 
-    sprintf(SENSOR_02.name, "A1322");
+    sprintf(SENSOR_02.name, "A21-2");
     SENSOR_02.tempRef     = SENSOR_TEMP_REF;
-	SENSOR_02.adcRef      = 445;
-    SENSOR_02.slopeLow    = 0.775;
-    SENSOR_02.slopeHigh   = 0.405;
-    SENSOR_02.calibration = 0;
-
-    #ifndef SAMPLE_SMOOTHING
+	SENSOR_02.adcRef      = A1321_2_ADC_REF;
+    SENSOR_02.slopeLow    = A1321_2_SLOPE_LOW;
+    SENSOR_02.slopeHigh   = A1321_2_SLOPE_HIGH;
+    SENSOR_02.calibration = A1321_2_CALIBRATION;
+#endif
 
     /* ----- SENSOR #3 (TK-12) ----- */
+#ifdef SENSOR_EXISTS_03
 
     station.sensors[2] = &SENSOR_03;
 
@@ -37,30 +39,33 @@ void initSensorsInfo(struct SolderingStation &station) {
     SENSOR_03.slopeLow    = 0.7932;
     SENSOR_03.slopeHigh   = 0.7932;
     SENSOR_03.calibration = 0;
+#endif
 
     /* ----- SENSOR #4 (TK-16) ----- */
+#ifdef SENSOR_EXISTS_04
 
-    // station.sensors[3] = &SENSOR_04;
+    station.sensors[3] = &SENSOR_04;
     
-    // sprintf(SENSOR_04.name, "TK-X4");
-    // SENSOR_04.tempRef     = SENSOR_TEMP_REF;
-    // SENSOR_04.adcRef      = 415;
-    // SENSOR_04.slopeLow    = 0.7932;
-    // SENSOR_04.slopeHigh   = 0.7932;
-    // SENSOR_04.calibration = 0;
+    sprintf(SENSOR_04.name, "TK-X4");
+    SENSOR_04.tempRef     = SENSOR_TEMP_REF;
+    SENSOR_04.adcRef      = 415;
+    SENSOR_04.slopeLow    = 0.7932;
+    SENSOR_04.slopeHigh   = 0.7932;
+    SENSOR_04.calibration = 0;
+#endif
 
     /* ----- SENSOR #5 (TK-18) ----- */
+#ifdef SENSOR_EXISTS_05
 
-    // station.sensors[4] = &SENSOR_05;
+    station.sensors[4] = &SENSOR_05;
     
-    // sprintf(SENSOR_05.name, "TK-X5");
-    // SENSOR_05.tempRef     = SENSOR_TEMP_REF;
-    // SENSOR_05.adcRef      = 415;
-    // SENSOR_05.slopeLow    = 0.7932;
-    // SENSOR_05.slopeHigh   = 0.7932;
-    // SENSOR_05.calibration = 0;
-
-    #endif
+    sprintf(SENSOR_05.name, "TK-X5");
+    SENSOR_05.tempRef     = SENSOR_TEMP_REF;
+    SENSOR_05.adcRef      = 415;
+    SENSOR_05.slopeLow    = 0.7932;
+    SENSOR_05.slopeHigh   = 0.7932;
+    SENSOR_05.calibration = 0;
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void initTimersInfo(struct SolderingStation &station) {

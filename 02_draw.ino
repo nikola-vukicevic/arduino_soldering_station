@@ -206,8 +206,14 @@ void drawClock(struct SolderingStation &station, Adafruit_SH1106 &display) {
 /* -------------------------------------------------------------------------- */
 void drawLed(struct SolderingStation &station, Adafruit_SH1106 &display) {
     if (station.isLedOn && station.mode != MODE_BTN_HOLD) {
+        #ifdef LED_ON_OLED_BIG
         display.drawCircle(COORD_X_LED, COORD_Y_LED, 8, WHITE);
         display.fillCircle(COORD_X_LED, COORD_Y_LED, 4, WHITE);
+        #endif
+
+        #ifdef LED_ON_OLED_SMALL
+        display.fillCircle(COORD_X_LED, COORD_Y_LED, 2, WHITE);
+        #endif
     }
 }
 /* -------------------------------------------------------------------------- */

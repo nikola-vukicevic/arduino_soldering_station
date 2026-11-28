@@ -11,7 +11,6 @@
 #define DRAW_CLOCK
 #define SERIAL_MESSAGES_FPS
 #define SERIAL_MESSAGES_BUZZER
-// #define SAMPLE_SMOOTHING
 // #define SERIAL_MESSAGES_DEBUG
 // #define SERIAL_MESSAGES_INFO
 /* -------------------------------------------------------------------------- */
@@ -25,9 +24,6 @@
 #define PIN_ENCODER_B       3   // Encoder B
 #define PIN_ENCODER_SW      4   // Encoder button
 #define PIN_HEATER          10  // Heater (default 10)
-#define FAKE_GROUND         7
-#define PIN_BUZZER          8   // Piezo buzzer
-#define FAKE_VCC            9
 #define PIN_TEMPERATURE     A0  // Temperature sensor
 #define MASK_PINS_ENC_AB    0b00001100  // set according to values of PIN_A and PIN_B
 #define MASK_PIN_ENC_SW     0b00010000  // set according to value of PIN_K
@@ -45,7 +41,7 @@
 #define TEMP_SET_MAX        420
 #define TEMP_DEFAULT        250
 #define TEMP_INACTIVE       200
-#define TEMP_NO_TIP         435
+#define TEMP_NO_TIP         390
 #define TEMP_DISPLAY_LIMIT  999
 #define TEMP_TOLERANCE_UP   5
 #define TEMP_TOLERANCE_DOWN 5
@@ -65,15 +61,6 @@
 /* Display */
 #define COORD_X_TEMP        48
 #define COORD_Y_TEMP        31
-#define COORD_X_LED         15
-#define COORD_Y_LED         45
-/* Smoothing */
-#ifdef SAMPLE_SMOOTHING
-    #define SENSOR_COUNT   2
-    #define TEMP_SAMP_AVG  6
-# else
-    #define SENSOR_COUNT   3
-#endif
 /* -------------------------------------------------------------------------- */
 struct Timer {
     uint32_t time;

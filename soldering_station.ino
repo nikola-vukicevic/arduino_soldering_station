@@ -1,16 +1,29 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
-#include "config.h"
+#define CONFIG_01
+//
+#ifdef  CONFIG_01
+#include "config_01.h"
+#endif
+#ifdef CONFIG_02
+#include "config_02.h"
+#endif
+#include "config_main.h"
 /* -------------------------------------------------------------------------- */
 // Adafruit_SH1106G Display = Adafruit_SH1106G(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 Adafruit_SH1106 Display(OLED_RESET);
 struct SolderingStation Station;
+#ifdef SENSOR_EXISTS_01
 struct SensorInfo SENSOR_01;
+#endif
+#ifdef SENSOR_EXISTS_02
 struct SensorInfo SENSOR_02;
+#endif
+#ifdef SENSOR_EXISTS_03
 struct SensorInfo SENSOR_03;
+#endif
 #ifndef SAMPLE_SMOOTHING
-// struct SensorInfo SENSOR_03;
 // struct SensorInfo SENSOR_04;
 // struct SensorInfo SENSOR_05;
 #endif
@@ -27,13 +40,17 @@ void setup() {
     pinMode(PIN_ENCODER_B,   INPUT);
     pinMode(PIN_ENCODER_SW,  INPUT);
     pinMode(PIN_HEATER,      OUTPUT);
+    #ifdef FAKE_GROUND
     pinMode(FAKE_GROUND,     OUTPUT);
+    digitalWrite(FAKE_GROUND, LOW);
+    #endif
+    #ifdef FAKE_VCC
     pinMode(FAKE_VCC,        OUTPUT);
+    digitalWrite(FAKE_VCC,    HIGH);
+    #endif
     pinMode(PIN_BUZZER,      OUTPUT);
     pinMode(PIN_TEMPERATURE, INPUT);
 
-    digitalWrite(FAKE_GROUND, LOW);
-    digitalWrite(FAKE_VCC,    HIGH);
     // killBeep();
 
     // digitalWrite(PIN_BUZZER, LOW);
