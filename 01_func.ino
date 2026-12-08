@@ -8,24 +8,24 @@ void initSensorsInfo(struct SolderingStation &station) {
 
     station.sensors[0] = &SENSOR_01;
 
-    sprintf(SENSOR_01.name, "A21-1");
+    sprintf(SENSOR_01.name, SENSOR_01_NAME);
 	SENSOR_01.tempRef     = SENSOR_TEMP_REF;
-    SENSOR_01.adcRef      = A1321_1_ADC_REF;
-    SENSOR_01.slopeLow    = A1321_1_SLOPE_LOW; // 1.027; 1.0575;
-    SENSOR_01.slopeHigh   = A1321_1_SLOPE_HIGH;
-    SENSOR_01.calibration = A1321_1_CALIBRATION;
+    SENSOR_01.adcRef      = SENSOR_01_ADC_REF;
+    SENSOR_01.slopeLow    = SENSOR_01_SLOPE_LOW; // 1.027; 1.0575;
+    SENSOR_01.slopeHigh   = SENSOR_01_SLOPE_HIGH;
+    SENSOR_01.calibration = SENSOR_01_CALIBRATION;
 #endif
 
 	/* ----- SENSOR #2 (A1322) ----- */	
 #ifdef SENSOR_EXISTS_02
     station.sensors[1] = &SENSOR_02;
 
-    sprintf(SENSOR_02.name, "A21-2");
+    sprintf(SENSOR_02.name, SENSOR_02_NAME);
     SENSOR_02.tempRef     = SENSOR_TEMP_REF;
-	SENSOR_02.adcRef      = A1321_2_ADC_REF;
-    SENSOR_02.slopeLow    = A1321_2_SLOPE_LOW;
-    SENSOR_02.slopeHigh   = A1321_2_SLOPE_HIGH;
-    SENSOR_02.calibration = A1321_2_CALIBRATION;
+	SENSOR_02.adcRef      = SENSOR_02_ADC_REF;
+    SENSOR_02.slopeLow    = SENSOR_02_SLOPE_LOW;
+    SENSOR_02.slopeHigh   = SENSOR_02_SLOPE_HIGH;
+    SENSOR_02.calibration = SENSOR_02_CALIBRATION;
 #endif
 
     /* ----- SENSOR #3 (TK-12) ----- */
@@ -404,7 +404,8 @@ void checkBuzzer(struct SolderingStation &station) {
 void regulateLoop_Default(struct SolderingStation &station, Adafruit_SH1106 &display) {
     #ifdef OLED_DRAW
         // Serial.println("Default draw");
-        if (station.tempMeasured < TEMP_NO_TIP) {
+        // if (station.tempMeasured < TEMP_NO_TIP) {
+        if (station.tempSensor < TEMP_SENSOR_NO_TIP) {
             drawDefault(station, display);
         } else {
             drawNoTip(station, display);

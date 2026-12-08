@@ -24,13 +24,15 @@
 #define SENSOR_EXISTS_02
 #define SENSOR_EXISTS_03
 //
-#define A1321_ADC_REF      465.0
-#define A1321_SLOPE_LOW    0.957
-#define A1321_SLOPE_HIGH   0.985
-#define A1321_CALIBRATION  0.000
+#define SENSOR_01_NAME         "A1321"
+#define SENSOR_01_ADC_REF      482.0
+#define SENSOR_01_SLOPE_LOW    0.957
+#define SENSOR_01_SLOPE_HIGH   0.986
+#define SENSOR_01_CALIBRATION  0.000
 //
-#define A1322_ADC_REF      405
-#define A1322_SLOPE_LOW    0.775
-#define A1322_SLOPE_HIGH   0.225
-#define A1322_CALIBRATION  0.000
+#define SENSOR_02_NAME        "A1322"
+#define SENSOR_02_ADC_REF      405
+#define SENSOR_02_SLOPE_LOW    0.775
+#define SENSOR_02_SLOPE_HIGH   0.225
+#define SENSOR_02_CALIBRATION  0.000
 /* -------------------------------------------------------------------------- */
