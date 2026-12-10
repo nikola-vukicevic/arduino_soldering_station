@@ -102,9 +102,9 @@ void loop() {
 
     Station.click = !(PIND & MASK_PIN_ENC_SW); // !digitalRead(PIN_K);
     
-    // if (Station.click == 1 || Station.previousClick == 1) {
+    if (Station.click == 1 || Station.previousClick == 1) {
         readPins(Station); // All button events handled here
-    // }    
+    }    
 
     updateStation(Station);
 
