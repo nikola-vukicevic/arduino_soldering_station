@@ -134,11 +134,18 @@ void regulateTimerAux(struct Timer &timer) {
     timer.active = true;
 }
 /* -------------------------------------------------------------------------- */
-void regulateTimerBounce(struct TimerBounce &timer) {
+void regulateEncoderBounceTimer(struct TimerBounce &timer) {
     timer.currentMicros = micros();
-    bool tick           = timer.currentMicros - timer.previousMicros >= timer.time; // 1ms
 
-    if (tick) timer.encoderRead = true;
+    if (timer.currentMicros - timer.previousMicros >= timer.time) {
+        timer.encoderRead = true;
+        return;
+    }
+
+    if (timer.currentMicros < timer.previousMicros) {
+        timer.encoderRead = true;
+        return;
+    }
 }
 /* -------------------------------------------------------------------------- */
 void correctTimerInactive(struct SolderingStation &station) {
@@ -260,7 +267,7 @@ void auxSerialWriteInfo(char *name, struct SolderingStation station) {
 // new (A = 3; B = 2): [ 0, -1,  1,  0,  1,  0,  0, -1,  -1,  0,  0,  1,  0,  1, -1,  0 ]
 /* ----------------------------------------------------------------------------------- */
 int8_t readTurn(struct SolderingStation &station) {
-    regulateTimerBounce(station.timerBounce);
+    regulateEncoderBounceTimer(station.timerBounce);
     if (station.timerBounce.encoderRead == false) return 0;
 
     static const int8_t turnDirectionTable[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0 };

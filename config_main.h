@@ -46,7 +46,7 @@
 #define TEMP_TOLERANCE_UP   3
 #define TEMP_TOLERANCE_DOWN 3
 #define TEMP_DIFF_BEEP      25
-#define TEMP_READ_RATE      150 // milliseconds
+#define TEMP_READ_RATE      100 // milliseconds
 #define SENSOR_TEMP_REF     330
 #define CALIBRATION_LIMIT   50
 #define TURN_ACCELERATION   5
@@ -58,7 +58,7 @@
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
-#define TIMER_BOUNCE        10     // Default time (microseconds) between two consecutive
+#define TIMER_BOUNCE        12     // Default time (microseconds) between two consecutive
                                    // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
@@ -70,12 +70,13 @@ struct Timer {
     bool     active;
 };
 /* -------------------------------------------------------------------------- */
-// Encoder bounces require a more precise timer
-// (which in turn implies the use of 64bit integers
-// instead of 32bit ones).
+// Encoder bounces require a more precise timer.
+// (but, there's no point in using 64 bit integers
+// instead of 32 bit ones, since the micros() function
+// uses 32 bit integers).
 struct TimerBounce {
     uint16_t time;
-    uint64_t currentMicros, previousMicros;
+    uint32_t currentMicros, previousMicros;
     bool     encoderRead;
 };
 /* -------------------------------------------------------------------------- */
