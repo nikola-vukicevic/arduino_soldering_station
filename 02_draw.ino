@@ -68,7 +68,7 @@ void drawSetTemp(struct SolderingStation &station, Adafruit_SH1106 &display) {
     // display.setCursor(TEMP_COORD_X, TEMP_COORD_Y);
     // display.print(station.tempSet);
 
-    drawLed(station, display);
+    // drawLed(station, display);
     
     display.display();
 }

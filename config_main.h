@@ -9,8 +9,8 @@
 #define IRON_LIVE
 // #define DRAW_COUNTER
 #define DRAW_CLOCK
-#define SERIAL_MESSAGES_FPS
 #define SERIAL_MESSAGES_BUZZER
+// #define SERIAL_MESSAGES_FPS
 // #define SERIAL_MESSAGES_DEBUG
 // #define SERIAL_MESSAGES_INFO
 /* -------------------------------------------------------------------------- */
@@ -41,12 +41,12 @@
 #define TEMP_SET_MAX        420
 #define TEMP_DEFAULT        250
 #define TEMP_INACTIVE       200
-#define TEMP_NO_TIP         390
+#define TEMP_SENSOR_NO_TIP  1000
 #define TEMP_DISPLAY_LIMIT  999
-#define TEMP_TOLERANCE_UP   5
-#define TEMP_TOLERANCE_DOWN 5
+#define TEMP_TOLERANCE_UP   3
+#define TEMP_TOLERANCE_DOWN 3
 #define TEMP_DIFF_BEEP      25
-#define TEMP_READ_RATE      100 // milliseconds
+#define TEMP_READ_RATE      150 // milliseconds
 #define SENSOR_TEMP_REF     330
 #define CALIBRATION_LIMIT   50
 #define TURN_ACCELERATION   5
@@ -58,6 +58,8 @@
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
+#define TIMER_BOUNCE        20     // Default time (microseconds) between two consecutive
+                                   // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
 #define COORD_Y_TEMP        31
@@ -65,7 +67,16 @@
 struct Timer {
     uint32_t time;
     uint32_t currentMillis, previousMillis;
-    boolean trigger;
+    bool     trigger;
+};
+/* -------------------------------------------------------------------------- */
+// Encoder bounces require a more precise timer
+// (which in turn implies the use of 64bit integers
+// instead of 32bit ones).
+struct TimerBounce {
+    uint16_t time;
+    uint64_t currentMicros, previousMicros;
+    bool     trigger;
 };
 /* -------------------------------------------------------------------------- */
 struct SensorInfo {
@@ -103,10 +114,11 @@ struct StationQueue {
 /* -------------------------------------------------------------------------- */
 struct SolderingStation {
     uint8_t  turnReadout;
+    uint8_t  turnAcceleration;
+    int8_t   turnDirection;
     uint16_t tempSet;
     uint16_t tempSetSave;
     uint16_t tempSensor;
-    uint8_t  turnAcceleration;
     uint8_t  click;
     uint8_t  previousClick;
     uint8_t  isHeaterOn;
@@ -133,9 +145,18 @@ struct SolderingStation {
     struct StationClock clock;
     struct SensorInfo *currentSensor;
     struct SensorInfo *sensors[SENSOR_COUNT];
+    // Smoothing(?):
     #ifdef SAMPLE_SMOOTHING
     struct StationQueue queue;
     #endif
-    struct Timer timerTemp, timerCalSens, timerCal, timerSens, timerInactive, timerRegulate; // , timerClock;
+    // Timers:
+    struct TimerBounce timerBounce;
+    struct Timer timerTemp;
+    struct Timer timerCalSens;
+    struct Timer timerCal;
+    struct Timer timerSens;
+    struct Timer timerInactive;
+    struct Timer timerRegulate;
+    // struct Timer timerClock;
 };
 /* -------------------------------------------------------------------------- */

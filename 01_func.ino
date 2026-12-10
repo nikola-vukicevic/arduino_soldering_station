@@ -90,6 +90,10 @@ void initTimersInfo(struct SolderingStation &station) {
     station.timerInactive.trigger        = true;
     // station.timerInactive.currentMillis  = millis();
 
+    station.timerBounce.time           = TIMER_BOUNCE;
+    station.timerBounce.previousMicros = micros();
+    station.timerBounce.trigger        = true;
+
     station.timerRegulate.time = TEMP_READ_RATE;
 
     // station.timerClock.time           = TEMP_READ_RATE;
@@ -123,11 +127,18 @@ void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
 /* -------------------------------------------------------------------------- */
 void regulateTimerAux(struct Timer &timer) {
     timer.currentMillis = millis();
-    boolean tick        = timer.currentMillis - timer.previousMillis >= timer.time; // 1ms
+    bool tick           = timer.currentMillis - timer.previousMillis >= timer.time; // 1ms
 
     if (tick == false) return;
 
     timer.trigger = true;
+}
+/* -------------------------------------------------------------------------- */
+void regulateTimerBounce(struct TimerBounce &timer) {
+    timer.currentMicros = micros();
+    bool tick           = timer.currentMicros - timer.previousMicros >= timer.time; // 1ms
+
+    if (tick) timer.trigger = true;
 }
 /* -------------------------------------------------------------------------- */
 void correctTimerInactive(struct SolderingStation &station) {
@@ -243,12 +254,15 @@ void auxSerialWriteInfo(char *name, struct SolderingStation station) {
 //         Serial.println(" - 1");
 //     }
 // }
-/* -------------------------------------------------------------------------- */
-// old (A = 2; B = 3): [ 0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0 ]
-// new (A = 2; B = 3): [ 0, 1, -1, 0, -1, 0, 0, 1, 1, 0, 0, -1, 0, -1, 1, 0 ]
-// new (A = 3; B = 2): [ 0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0 ]
-/* -------------------------------------------------------------------------- */
+/* ----------------------------------------------------------------------------------- */
+// old (A = 2; B = 3): [ 0, -1,  1,  0,  1,  0,  0, -1,  -1,  0,  0,  1,  0,  1, -1,  0 ]
+// new (A = 2; B = 3): [ 0,  1, -1,  0, -1,  0,  0,  1,   1,  0,  0, -1,  0, -1,  1,  0 ]
+// new (A = 3; B = 2): [ 0, -1,  1,  0,  1,  0,  0, -1,  -1,  0,  0,  1,  0,  1, -1,  0 ]
+/* ----------------------------------------------------------------------------------- */
 int8_t readTurn(struct SolderingStation &station) {
+    regulateTimerBounce(station.timerBounce);
+    if (station.timerBounce.trigger == false) return 0;
+
     static const int8_t turnDirectionTable[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0 };
     uint8_t pinsReadout;
     
@@ -257,11 +271,14 @@ int8_t readTurn(struct SolderingStation &station) {
     station.turnReadout >>= 2;
     station.turnReadout  |= pinsReadout;
 
+    station.timerBounce.previousMicros = micros();
+    station.timerBounce.trigger        = false;
+
     return turnDirectionTable[station.turnReadout];
 }
 /* -------------------------------------------------------------------------- */
 void readPins(struct SolderingStation &station) {
-    int8_t tick = readTurn(station);
+    station.turnDirection += readTurn(station);
     // station.acc =  correct_acc(station.tempSet, station.acc, station.accGranica, ACC_1, ACC_2);
 
     boolean press   = station.click == 1 && station.previousClick == 0;
@@ -296,19 +313,21 @@ void readPins(struct SolderingStation &station) {
     }
 
     station.previousClick = station.click;
-    
-    if (tick != 0) {
-        encoderTurn(tick, station);
-    }
 }
 /* -------------------------------------------------------------------------- */
-void encoderTurn(int8_t tick, struct SolderingStation &station) {
+void updateStation(struct SolderingStation &station) {
+    if (station.turnDirection == 0) return;
+    encoderTurn(Station);
+    station.turnDirection = 0;
+}
+/* -------------------------------------------------------------------------- */
+void encoderTurn(struct SolderingStation &station) {
     resetTimerInactive(station);
 
     if (station.mode < MODE_SET_CAL) {
         initModeSetTemp(station);
         // station.previousTempSet = station.tempSet;
-        station.tempSet    += tick * station.turnAcceleration;
+        station.tempSet    += station.turnDirection * station.turnAcceleration;
         station.tempSet     = limitTempSet(station.tempSet, TEMP_SET_MIN, TEMP_SET_MAX);
         station.tempSetSave = station.tempSet;
         
@@ -322,7 +341,7 @@ void encoderTurn(int8_t tick, struct SolderingStation &station) {
     if (station.mode == MODE_SET_CAL || station.mode == MODE_BTN_HOLD) { // TODO !!!!
         initModeCalibration(station);
         // station.previousCalibration = station.calibration;
-        setCalibration(tick, station);
+        setCalibration(station);
         
         #ifdef SERIAL_MESSAGES_INFO
             auxSerialWriteInfo("Calibration", station);
@@ -333,7 +352,7 @@ void encoderTurn(int8_t tick, struct SolderingStation &station) {
 
     if (station.mode == MODE_SEL_SENS) {
         initModeSelectSensor(station);
-        selectSensor(tick, station);
+        selectSensor(station);
 
         #ifdef SERIAL_MESSAGES_INFO
             auxSerialWriteInfo("Sensor", station);
@@ -348,8 +367,8 @@ void encoderTurn(int8_t tick, struct SolderingStation &station) {
     }
 }
 /* -------------------------------------------------------------------------- */
-void setCalibration(int8_t tick, struct SolderingStation &station) {
-    station.userCalibration += tick * station.turnAcceleration;
+void setCalibration(struct SolderingStation &station) {
+    station.userCalibration += station.turnDirection * station.turnAcceleration;
 
     if (station.userCalibration > CALIBRATION_LIMIT) {
         station.userCalibration = CALIBRATION_LIMIT;
@@ -362,8 +381,8 @@ void setCalibration(int8_t tick, struct SolderingStation &station) {
     }        
 }
 /* -------------------------------------------------------------------------- */
-void selectSensor(int8_t tick, struct SolderingStation &station) {
-    station.sensorIndex += tick;
+void selectSensor(struct SolderingStation &station) {
+    station.sensorIndex += station.turnDirection;
 
     if (station.sensorIndex < 1) {
         station.sensorIndex = 1; // station.sensorCount - 1;

@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
-#define CONFIG_01
+#define CONFIG_02
 //
 #ifdef  CONFIG_01
 #include "config_01.h"
@@ -40,6 +40,10 @@ void setup() {
     pinMode(PIN_ENCODER_B,   INPUT);
     pinMode(PIN_ENCODER_SW,  INPUT);
     pinMode(PIN_HEATER,      OUTPUT);
+    pinMode(PIN_BUZZER,      OUTPUT);
+    pinMode(PIN_TEMPERATURE, INPUT_PULLUP);
+
+    // Fake VCC for v2:
     #ifdef FAKE_GROUND
     pinMode(FAKE_GROUND,     OUTPUT);
     digitalWrite(FAKE_GROUND, LOW);
@@ -48,8 +52,7 @@ void setup() {
     pinMode(FAKE_VCC,        OUTPUT);
     digitalWrite(FAKE_VCC,    HIGH);
     #endif
-    pinMode(PIN_BUZZER,      OUTPUT);
-    pinMode(PIN_TEMPERATURE, INPUT);
+    
 
     // killBeep();
 
@@ -95,19 +98,20 @@ void setup() {
 }
 /* -------------------------------------------------------------------------- */
 void loop() {
-    getFps(CounterFps, PreviousMilliseconds, 1000);
+    getFps(CounterFps, PreviousMilliseconds, 1000);  
 
-    correctTimerInactive(Station);
-    checkBuzzer(Station);
-        
     Station.click = !(PIND & MASK_PIN_ENC_SW); // !digitalRead(PIN_K);
+    
+    // if (Station.click == 1 || Station.previousClick == 1) {
+        readPins(Station); // All button events handled here
+    // }    
+
+    updateStation(Station);
 
     regulateTemperature(Station); // iron ON/OFF regulated here, as well as sample smoothing
     regulateClock(Station);
-
-    if (Station.click == 1 || Station.previousClick == 1) {
-        readPins(Station); // All button events handled here
-    }
+    correctTimerInactive(Station);
+    checkBuzzer(Station);
 
     switch (Station.mode) {
         case MODE_DEFAULT:  regulateLoop_Default(Station, Display);  break;
