@@ -71,28 +71,28 @@ void initSensorsInfo(struct SolderingStation &station) {
 void initTimersInfo(struct SolderingStation &station) {
     station.timerTemp.time           = TIMER_SET_T_DEF;
     station.timerTemp.previousMillis = 0;
-    station.timerTemp.trigger        = false;
+    station.timerTemp.active         = false;
 
-    station.timerCal.time           = TIMER_SET_C_DEF;
-    station.timerCal.previousMillis = 0;
-    station.timerCal.trigger        = false;
+    station.timerCal.time            = TIMER_SET_C_DEF;
+    station.timerCal.previousMillis  = 0;
+    station.timerCal.active          = false;
 
     station.timerSens.time           = TIMER_SEL_S_DEF;
     station.timerSens.previousMillis = 0;
-    station.timerSens.trigger        = false;
+    station.timerSens.active         = false;
 
-    station.timerCalSens.time    = TIMER_SENS_DEF;
-    station.timerCalSens.trigger = false;
+    station.timerCalSens.time        = TIMER_SENS_DEF;
+    station.timerCalSens.active      = false;
     // station.timerCalSens.previousMillis = 0;
 
     station.timerInactive.time           = TIMER_INACTIVE_DEF; // 0
     station.timerInactive.previousMillis = station.timerInactive.currentMillis;
-    station.timerInactive.trigger        = true;
+    station.timerInactive.active         = true;
     // station.timerInactive.currentMillis  = millis();
 
     station.timerBounce.time           = TIMER_BOUNCE;
     station.timerBounce.previousMicros = micros();
-    station.timerBounce.trigger        = true;
+    station.timerBounce.encoderRead    = true;
 
     station.timerRegulate.time = TEMP_READ_RATE;
 
@@ -113,7 +113,7 @@ void readPin_B() {
 void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
     // TODO !!!
     // if (timer.trigger == false && station.timerCalSens.trigger == true) return;
-    if (timer.trigger == false) return;
+    if (timer.active == false) return;
 
     timer.currentMillis = millis();
     boolean tick = timer.currentMillis - timer.previousMillis >= timer.time;
@@ -131,18 +131,18 @@ void regulateTimerAux(struct Timer &timer) {
 
     if (tick == false) return;
 
-    timer.trigger = true;
+    timer.active = true;
 }
 /* -------------------------------------------------------------------------- */
 void regulateTimerBounce(struct TimerBounce &timer) {
     timer.currentMicros = micros();
     bool tick           = timer.currentMicros - timer.previousMicros >= timer.time; // 1ms
 
-    if (tick) timer.trigger = true;
+    if (tick) timer.encoderRead = true;
 }
 /* -------------------------------------------------------------------------- */
 void correctTimerInactive(struct SolderingStation &station) {
-    if (station.timerInactive.trigger == false) return;
+    if (station.timerInactive.active == false) return;
 
     station.timerInactive.currentMillis = millis();
     boolean tick = station.timerInactive.currentMillis -
@@ -151,9 +151,9 @@ void correctTimerInactive(struct SolderingStation &station) {
 
     if (tick == false) return;
 
-    station.timerInactive.trigger = false;
-    station.mode                  = MODE_INACTIVE;
-    station.tempSet               = TEMP_INACTIVE;
+    station.timerInactive.active = false;
+    station.mode                 = MODE_INACTIVE;
+    station.tempSet              = TEMP_INACTIVE;
     beep(station, TIMER_BUZZER_LONG);
     // Serial.println(station.tempSetSave);
 }
@@ -161,7 +161,7 @@ void correctTimerInactive(struct SolderingStation &station) {
 void resetTimerInactive(struct SolderingStation &station) {
     // Serial.println("Wakeup");
     station.timerInactive.previousMillis = millis();
-    station.timerInactive.trigger        = true;
+    station.timerInactive.active         = true;
 }
 /* -------------------------------------------------------------------------- */
 void initModeDefault(struct SolderingStation &station) {
@@ -169,10 +169,10 @@ void initModeDefault(struct SolderingStation &station) {
         if (station.mode != MODE_DEFAULT) Serial.println("INIT Default mode");
     #endif
 
-    station.timerCalSens.trigger = false;
-    station.previousMode         = station.mode;
-    station.mode                 = MODE_DEFAULT;
-    station.tempSet              = station.tempSetSave;
+    station.timerCalSens.active = false;
+    station.previousMode        = station.mode;
+    station.mode                = MODE_DEFAULT;
+    station.tempSet             = station.tempSetSave;
 }
 /* -------------------------------------------------------------------------- */
 void initModeSetTemp(struct SolderingStation &station) {
@@ -182,7 +182,7 @@ void initModeSetTemp(struct SolderingStation &station) {
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SET_TEMP;
-    station.timerTemp.trigger        = true;
+    station.timerTemp.active         = true;
     station.timerTemp.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -211,7 +211,7 @@ void initModeCalibration(struct SolderingStation &station) {
     station.previousMode            = station.mode;
     station.mode                    = MODE_SET_CAL;
     station.timerCalSens.time       = 0;
-    station.timerCal.trigger        = true;
+    station.timerCal.active         = true;
     station.timerCal.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -222,7 +222,7 @@ void initModeSelectSensor(struct SolderingStation &station) {
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SEL_SENS;
-    station.timerSens.trigger        = true;
+    station.timerSens.active         = true;
     station.timerSens.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -261,7 +261,7 @@ void auxSerialWriteInfo(char *name, struct SolderingStation station) {
 /* ----------------------------------------------------------------------------------- */
 int8_t readTurn(struct SolderingStation &station) {
     regulateTimerBounce(station.timerBounce);
-    if (station.timerBounce.trigger == false) return 0;
+    if (station.timerBounce.encoderRead == false) return 0;
 
     static const int8_t turnDirectionTable[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0 };
     uint8_t pinsReadout;
@@ -272,7 +272,7 @@ int8_t readTurn(struct SolderingStation &station) {
     station.turnReadout  |= pinsReadout;
 
     station.timerBounce.previousMicros = micros();
-    station.timerBounce.trigger        = false;
+    station.timerBounce.encoderRead    = false;
 
     return turnDirectionTable[station.turnReadout];
 }
@@ -288,7 +288,7 @@ void readPins(struct SolderingStation &station) {
     if (press == true) {
         // Serial.println("Button push");
 
-        station.timerCalSens.trigger        = false;
+        station.timerCalSens.active         = false;
         station.timerCalSens.previousMillis = millis();
 
         if (station.mode == MODE_DEFAULT) {
@@ -301,13 +301,13 @@ void readPins(struct SolderingStation &station) {
 
     // Holding down the encoder button:
 
-    if (station.mode == MODE_BTN_HOLD && hold == true && station.timerCalSens.trigger == true) {
+    if (station.mode == MODE_BTN_HOLD && hold == true && station.timerCalSens.active == true) {
         initModeSelectSensor(station);
     }
 
     // Quick release to enter calibration mode:
     
-    if (station.mode == MODE_BTN_HOLD && release == true && station.timerCalSens.trigger == false) {
+    if (station.mode == MODE_BTN_HOLD && release == true && station.timerCalSens.active == false) {
         // Serial.println("Button release");
         initModeCalibration(station);
     }

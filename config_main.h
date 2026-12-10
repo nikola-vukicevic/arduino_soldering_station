@@ -58,7 +58,7 @@
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
-#define TIMER_BOUNCE        20     // Default time (microseconds) between two consecutive
+#define TIMER_BOUNCE        10     // Default time (microseconds) between two consecutive
                                    // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
@@ -67,7 +67,7 @@
 struct Timer {
     uint32_t time;
     uint32_t currentMillis, previousMillis;
-    bool     trigger;
+    bool     active;
 };
 /* -------------------------------------------------------------------------- */
 // Encoder bounces require a more precise timer
@@ -76,7 +76,7 @@ struct Timer {
 struct TimerBounce {
     uint16_t time;
     uint64_t currentMicros, previousMicros;
-    bool     trigger;
+    bool     encoderRead;
 };
 /* -------------------------------------------------------------------------- */
 struct SensorInfo {
