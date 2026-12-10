@@ -71,23 +71,23 @@ void initSensorsInfo(struct SolderingStation &station) {
 void initTimersInfo(struct SolderingStation &station) {
     station.timerTemp.time           = TIMER_SET_T_DEF;
     station.timerTemp.previousMillis = 0;
-    station.timerTemp.active         = false;
+    station.timerTemp.running        = false;
 
     station.timerCal.time            = TIMER_SET_C_DEF;
     station.timerCal.previousMillis  = 0;
-    station.timerCal.active          = false;
+    station.timerCal.running         = false;
 
     station.timerSens.time           = TIMER_SEL_S_DEF;
     station.timerSens.previousMillis = 0;
-    station.timerSens.active         = false;
+    station.timerSens.running        = false;
 
     station.timerCalSens.time        = TIMER_SENS_DEF;
-    station.timerCalSens.active      = false;
+    station.timerCalSens.running     = false;
     // station.timerCalSens.previousMillis = 0;
 
     station.timerInactive.time           = TIMER_INACTIVE_DEF; // 0
     station.timerInactive.previousMillis = station.timerInactive.currentMillis;
-    station.timerInactive.active         = true;
+    station.timerInactive.running        = true;
     // station.timerInactive.currentMillis  = millis();
 
     station.timerBounce.time           = TIMER_BOUNCE;
@@ -113,7 +113,7 @@ void readPin_B() {
 void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
     // TODO !!!
     // if (timer.trigger == false && station.timerCalSens.trigger == true) return;
-    if (timer.active == false) return;
+    if (timer.running == false) return;
 
     timer.currentMillis = millis();
     boolean tick = timer.currentMillis - timer.previousMillis >= timer.time;
@@ -123,15 +123,6 @@ void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
     timer.previousMillis = timer.currentMillis;
     initModeDefault(station);
     // Serial.println("regulate timer");
-}
-/* -------------------------------------------------------------------------- */
-void regulateTimerAux(struct Timer &timer) {
-    timer.currentMillis = millis();
-    bool tick           = timer.currentMillis - timer.previousMillis >= timer.time; // 1ms
-
-    if (tick == false) return;
-
-    timer.active = true;
 }
 /* -------------------------------------------------------------------------- */
 void regulateEncoderBounceTimer(struct TimerBounce &timer) {
@@ -148,8 +139,26 @@ void regulateEncoderBounceTimer(struct TimerBounce &timer) {
     }
 }
 /* -------------------------------------------------------------------------- */
+void regulateTimerCalSens(struct Timer &timer) {
+    timer.currentMillis = millis();
+    bool tick           = timer.currentMillis - timer.previousMillis >= timer.time; // 1ms
+
+    if (tick == false) return;
+
+    timer.running = true;
+}
+/* -------------------------------------------------------------------------- */
+// void regulateTimerAux(struct Timer &timer) {
+//     timer.currentMillis = millis();
+//     bool tick           = timer.currentMillis - timer.previousMillis >= timer.time; // 1ms
+
+//     if (tick == false) return;
+
+//     timer.running = true;
+// }
+/* -------------------------------------------------------------------------- */
 void correctTimerInactive(struct SolderingStation &station) {
-    if (station.timerInactive.active == false) return;
+    if (station.timerInactive.running == false) return;
 
     station.timerInactive.currentMillis = millis();
     boolean tick = station.timerInactive.currentMillis -
@@ -158,9 +167,9 @@ void correctTimerInactive(struct SolderingStation &station) {
 
     if (tick == false) return;
 
-    station.timerInactive.active = false;
-    station.mode                 = MODE_INACTIVE;
-    station.tempSet              = TEMP_INACTIVE;
+    station.timerInactive.running = false;
+    station.mode                  = MODE_INACTIVE;
+    station.tempSet               = TEMP_INACTIVE;
     beep(station, TIMER_BUZZER_LONG);
     // Serial.println(station.tempSetSave);
 }
@@ -168,7 +177,7 @@ void correctTimerInactive(struct SolderingStation &station) {
 void resetTimerInactive(struct SolderingStation &station) {
     // Serial.println("Wakeup");
     station.timerInactive.previousMillis = millis();
-    station.timerInactive.active         = true;
+    station.timerInactive.running        = true;
 }
 /* -------------------------------------------------------------------------- */
 void initModeDefault(struct SolderingStation &station) {
@@ -176,10 +185,10 @@ void initModeDefault(struct SolderingStation &station) {
         if (station.mode != MODE_DEFAULT) Serial.println("INIT Default mode");
     #endif
 
-    station.timerCalSens.active = false;
-    station.previousMode        = station.mode;
-    station.mode                = MODE_DEFAULT;
-    station.tempSet             = station.tempSetSave;
+    station.timerCalSens.running = false;
+    station.previousMode         = station.mode;
+    station.mode                 = MODE_DEFAULT;
+    station.tempSet              = station.tempSetSave;
 }
 /* -------------------------------------------------------------------------- */
 void initModeSetTemp(struct SolderingStation &station) {
@@ -189,7 +198,7 @@ void initModeSetTemp(struct SolderingStation &station) {
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SET_TEMP;
-    station.timerTemp.active         = true;
+    station.timerTemp.running        = true;
     station.timerTemp.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -200,7 +209,7 @@ void initModeBtnHold(struct SolderingStation &station) {
 
     station.previousMode      = station.mode;
     station.mode              = MODE_BTN_HOLD;
-    station.timerCalSens.time = TIMER_SENS_DEF;
+    // station.timerCalSens.time = TIMER_SENS_DEF; // TODO - check if this line is needed
 }
 /* -------------------------------------------------------------------------- */
 void initModeCalibration(struct SolderingStation &station) {
@@ -217,8 +226,8 @@ void initModeCalibration(struct SolderingStation &station) {
 
     station.previousMode            = station.mode;
     station.mode                    = MODE_SET_CAL;
-    station.timerCalSens.time       = 0;
-    station.timerCal.active         = true;
+    // station.timerCalSens.time       = 0; // TODO - check if this line is needed
+    station.timerCal.running        = true;
     station.timerCal.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -229,7 +238,7 @@ void initModeSelectSensor(struct SolderingStation &station) {
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SEL_SENS;
-    station.timerSens.active         = true;
+    station.timerSens.running        = true;
     station.timerSens.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
@@ -295,7 +304,7 @@ void readPins(struct SolderingStation &station) {
     if (press == true) {
         // Serial.println("Button push");
 
-        station.timerCalSens.active         = false;
+        station.timerCalSens.running        = false;
         station.timerCalSens.previousMillis = millis();
 
         if (station.mode == MODE_DEFAULT) {
@@ -308,13 +317,13 @@ void readPins(struct SolderingStation &station) {
 
     // Holding down the encoder button:
 
-    if (station.mode == MODE_BTN_HOLD && hold == true && station.timerCalSens.active == true) {
+    if (station.mode == MODE_BTN_HOLD && hold == true && station.timerCalSens.running == true) {
         initModeSelectSensor(station);
     }
 
     // Quick release to enter calibration mode:
     
-    if (station.mode == MODE_BTN_HOLD && release == true && station.timerCalSens.active == false) {
+    if (station.mode == MODE_BTN_HOLD && release == true && station.timerCalSens.running == false) {
         // Serial.println("Button release");
         initModeCalibration(station);
     }
@@ -447,7 +456,7 @@ void regulateLoop_SetTemp(struct SolderingStation &station, Adafruit_SH1106 &dis
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_BtnHold(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    regulateTimerAux(Station.timerCalSens);
+    regulateTimerCalSens(Station.timerCalSens);
     #ifdef OLED_DRAW
         drawDefault(station, display);
     #endif

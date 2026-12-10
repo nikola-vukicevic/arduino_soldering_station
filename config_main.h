@@ -37,18 +37,18 @@
 #define MODE_SEL_SENS       5
 #define MODE_INACTIVE       6
 /* Temperatures */
-#define TEMP_SET_MIN        200
-#define TEMP_SET_MAX        420
-#define TEMP_DEFAULT        250
-#define TEMP_INACTIVE       200
-#define TEMP_SENSOR_NO_TIP  1000
-#define TEMP_DISPLAY_LIMIT  999
-#define TEMP_TOLERANCE_UP   3
-#define TEMP_TOLERANCE_DOWN 3
-#define TEMP_DIFF_BEEP      25
-#define TEMP_READ_RATE      100 // milliseconds
-#define SENSOR_TEMP_REF     330
-#define CALIBRATION_LIMIT   50
+#define TEMP_SET_MIN        200  // degrees Celsius
+#define TEMP_SET_MAX        420  // degrees Celsius
+#define TEMP_DEFAULT        250  // degrees Celsius
+#define TEMP_INACTIVE       200  // degrees Celsius
+#define TEMP_SENSOR_NO_TIP  1000 // degrees Celsius
+#define TEMP_DISPLAY_LIMIT  999  // degrees Celsius
+#define TEMP_TOLERANCE_UP   3    // degrees Celsius
+#define TEMP_TOLERANCE_DOWN 3    // degrees Celsius
+#define TEMP_DIFF_BEEP      25   // degrees Celsius
+#define TEMP_READ_RATE      100  // milliseconds
+#define SENSOR_TEMP_REF     330  // degrees Celsius
+#define CALIBRATION_LIMIT   50   // degrees Celsius
 #define TURN_ACCELERATION   5
 /* Timers */
 #define TIMER_SET_T_DEF     800    // Default time (ms) for exiting set temp mode
@@ -58,7 +58,7 @@
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
-#define TIMER_BOUNCE        12     // Default time (microseconds) between two consecutive
+#define TIMER_BOUNCE        4     // Default time (microseconds) between two consecutive
                                    // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
@@ -67,7 +67,7 @@
 struct Timer {
     uint32_t time;
     uint32_t currentMillis, previousMillis;
-    bool     active;
+    bool     running;
 };
 /* -------------------------------------------------------------------------- */
 // Encoder bounces require a more precise timer.
