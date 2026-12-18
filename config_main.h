@@ -46,10 +46,11 @@
 #define TEMP_TOLERANCE_UP   3    // degrees Celsius
 #define TEMP_TOLERANCE_DOWN 3    // degrees Celsius
 #define TEMP_DIFF_BEEP      25   // degrees Celsius
-#define TEMP_READ_RATE      100  // milliseconds
-#define TEMP_SAMP_AVG       8    // if smoothing is active, this is the size of temp samples buffer
-                                 // (note: value should be set according to TEMP_READ_RATE)
-#define SENSOR_TEMP_REF     330  // degrees Celsius
+// Moved to config_0x.h files:
+// #define TEMP_READ_RATE      100  // milliseconds
+// #define TEMP_SAMP_AVG       10   // if smoothing is active, this is the size of temp samples buffer
+//                                  // (note: value should be set according to TEMP_READ_RATE)
+// #define SENSOR_TEMP_REF     330  // degrees Celsius
 #define CALIBRATION_LIMIT   50   // degrees Celsius
 #define TURN_ACCELERATION   5    // steps (one "detent" eqauls this many degrees)
 /* Timers */
@@ -89,7 +90,7 @@ struct SensorInfo {
     float   slopeLow;
     float   slopeHigh;
     int16_t adcRef;
-    int16_t calibration;
+    int8_t  calibration;
     char    name[6];
 };
 /* -------------------------------------------------------------------------- */
@@ -123,7 +124,9 @@ struct SolderingStation {
     int16_t  tempMeasured;
     int16_t  previousTempMeasured;
     uint16_t tempDisplay;
+#ifndef SAMPLE_SMOOTHING
     uint16_t previousTempDisplay;
+#endif
     int8_t   tempTrend;
     uint8_t  tempToleranceUp;
     uint8_t  tempToleranceDown;
@@ -143,9 +146,9 @@ struct SolderingStation {
     struct SensorInfo *currentSensor;
     struct SensorInfo *sensors[SENSOR_COUNT];
     // Smoothing v2.0:
-    #ifdef SAMPLE_SMOOTHING
+#ifdef SAMPLE_SMOOTHING
     struct SmoothingBuffer smoothingBuffer;        
-    #endif
+#endif
     // Timers:
     struct Timer timerTemp;
     struct Timer timerCalSens;

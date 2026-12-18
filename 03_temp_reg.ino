@@ -41,8 +41,10 @@ void getTempReadout(struct SolderingStation &station) {
     sampleSmoothingSimple(station);
 #endif
     // station.tempDisplay = station.tempMeasured;
-    
+
+#ifndef SAMPLE_SMOOTHING    
     station.previousTempDisplay          = station.tempDisplay;
+#endif
     station.timerRegulate.previousMillis = station.timerRegulate.currentMillis;
 }
 /* -------------------------------------------------------------------------- */

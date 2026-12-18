@@ -2,6 +2,10 @@
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
 #define SAMPLE_SMOOTHING
+#define TEMP_READ_RATE         100  // milliseconds
+#define TEMP_SAMP_AVG          10   // if smoothing is active, this is the size of temp samples buffer
+                                 // (note: value should be set according to TEMP_READ_RATE)
+#define SENSOR_TEMP_REF        330  // degrees Celsius
 // #define ENCODER_DEBOUNCE
 /* -------------------------------------------------------------------------- */
 #define FAKE_GROUND            7
@@ -24,17 +28,17 @@
 #define SENSOR_01_ADC_REF      482.0
 #define SENSOR_01_SLOPE_LOW    0.957
 #define SENSOR_01_SLOPE_HIGH   0.986
-#define SENSOR_01_CALIBRATION  0.000
+#define SENSOR_01_CALIBRATION  0
 //
 #define SENSOR_02_NAME         "A1322"
 #define SENSOR_02_ADC_REF      405
 #define SENSOR_02_SLOPE_LOW    0.775
 #define SENSOR_02_SLOPE_HIGH   0.225
-#define SENSOR_02_CALIBRATION  0.000
+#define SENSOR_02_CALIBRATION  0
 //
 #define SENSOR_03_NAME         "JBC"
 #define SENSOR_03_ADC_REF      415.00
 #define SENSOR_03_SLOPE_LOW    0.7932
 #define SENSOR_03_SLOPE_HIGH   0.7932
-#define SENSOR_03_CALIBRATION  0.000
+#define SENSOR_03_CALIBRATION  0
 /* -------------------------------------------------------------------------- */
