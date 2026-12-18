@@ -29,17 +29,17 @@ void getTempReadout(struct SolderingStation &station) {
 
     // Serial.println(abs(station.tempMeasured - station.previousTempMeasured));
     if (abs(station.tempMeasured - station.previousTempMeasured) >= TEMP_DIFF_BEEP) {
-        #ifdef SERIAL_MESSAGES_BUZZER
+#ifdef SERIAL_MESSAGES_BUZZER
         Serial.println("BOOM");
-        #endif
+#endif
         beep(station, TIMER_BUZZER_SHORT);
     }
 
-    #ifdef SAMPLE_SMOOTHING
-        sampleSmoothingQueue(station);
-    #else
-        sampleSmoothingSimple(station);
-    #endif
+#ifdef SAMPLE_SMOOTHING
+    sampleSmoothing(station);
+#else
+    sampleSmoothingSimple(station);
+#endif
     // station.tempDisplay = station.tempMeasured;
     
     station.previousTempDisplay          = station.tempDisplay;
@@ -54,24 +54,33 @@ void getTempReadout(struct SolderingStation &station) {
 // }
 /* -------------------------------------------------------------------------- */
 #ifdef SAMPLE_SMOOTHING
+void regulateSmoothingIndex(uint8_t &index, uint8_t lastPossibleIndex) {
+    if (index < lastPossibleIndex) {
+        index++;
+    } else {
+        index = 0;
+    }
+}
 
-void sampleSmoothingQueue(struct SolderingStation &station) {
-    // station.queue.sum -= station.queue.last->val;
-    addQueueNode(&station.queue, station.tempMeasured);
-    station.tempDisplay = station.queue.sum / station.queue.size;
+void sampleSmoothing(struct SolderingStation &station) {
+    station.smoothingBuffer.sum -= station.smoothingBuffer.samples[station.smoothingBuffer.indexFirst];
+    station.smoothingBuffer.sum += station.tempMeasured;
+    
+    regulateSmoothingIndex(station.smoothingBuffer.indexFirst, station.smoothingBuffer.size - 1);
+    regulateSmoothingIndex(station.smoothingBuffer.indexLast,  station.smoothingBuffer.size - 1);
+
+    station.smoothingBuffer.samples[station.smoothingBuffer.indexLast] = station.tempMeasured;
+    station.tempDisplay = station.smoothingBuffer.sum / station.smoothingBuffer.size;
 }
 #else
-
 void sampleSmoothingSimple(struct SolderingStation &station) {
     station.tempDisplay += station.tempMeasured;
     station.tempDisplay /= 2;
 }
-
 #endif
 /* -------------------------------------------------------------------------- */
 void calculateIronAndLed(struct SolderingStation &station) {
-    #ifdef IRON_DEBUG
-
+#ifdef IRON_DEBUG
     if (station.tempMeasured <= station.tempSet) {
         station.isHeaterOn = 1;
         station.isLedOn    = 1;
@@ -79,11 +88,9 @@ void calculateIronAndLed(struct SolderingStation &station) {
         station.isHeaterOn = 0;
         station.isLedOn    = 0;
     }
-    
-    #endif
+#endif
 
-    #ifdef IRON_LIVE
-
+#ifdef IRON_LIVE
     if (station.tempTrend > 0) {
         if (station.tempMeasured <= station.tempSet + station.tempToleranceUp) {
             station.isHeaterOn = 1;
@@ -103,8 +110,7 @@ void calculateIronAndLed(struct SolderingStation &station) {
             return;
         }
     }
-
-    #endif
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateIron(struct SolderingStation &station) {

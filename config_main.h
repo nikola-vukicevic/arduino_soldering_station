@@ -47,9 +47,11 @@
 #define TEMP_TOLERANCE_DOWN 3    // degrees Celsius
 #define TEMP_DIFF_BEEP      25   // degrees Celsius
 #define TEMP_READ_RATE      100  // milliseconds
+#define TEMP_SAMP_AVG       8    // if smoothing is active, this is the size of temp samples buffer
+                                 // (note: value should be set according to TEMP_READ_RATE)
 #define SENSOR_TEMP_REF     330  // degrees Celsius
 #define CALIBRATION_LIMIT   50   // degrees Celsius
-#define TURN_ACCELERATION   5
+#define TURN_ACCELERATION   5    // steps (one "detent" eqauls this many degrees)
 /* Timers */
 #define TIMER_SET_T_DEF     800    // Default time (ms) for exiting set temp mode
 #define TIMER_SET_C_DEF     1600   // Default time (ms) for exiting calibration mode
@@ -58,7 +60,7 @@
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
-#define TIMER_BOUNCE        4     // Default time (microseconds) between two consecutive
+#define TIMER_BOUNCE        40     // Default time (microseconds) between two consecutive
                                    // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
@@ -70,6 +72,7 @@ struct Timer {
     bool     running;
 };
 /* -------------------------------------------------------------------------- */
+#ifdef ENCODER_DEBOUNCE
 // Encoder bounces require a more precise timer.
 // (but, there's no point in using 64 bit integers
 // instead of 32 bit ones, since the micros() function
@@ -79,6 +82,7 @@ struct TimerBounce {
     uint32_t currentMicros, previousMicros;
     bool     encoderRead;
 };
+#endif
 /* -------------------------------------------------------------------------- */
 struct SensorInfo {
     float   tempRef;
@@ -96,20 +100,12 @@ struct StationClock {
 };
 /* -------------------------------------------------------------------------- */
 #ifdef SAMPLE_SMOOTHING
-struct TempSampleNode {
-	struct TempSampleNode *prev;
-	struct TempSampleNode *next;
-	uint16_t val;
-};
-#endif
-/* -------------------------------------------------------------------------- */
-#ifdef SAMPLE_SMOOTHING
-struct StationQueue {
-	struct TempSampleNode *nodes;
-	struct TempSampleNode *first;
-	struct TempSampleNode *last;
-	int size;
-	unsigned long long sum;
+struct SmoothingBuffer {
+    int16_t samples[TEMP_SAMP_AVG];
+    uint8_t indexFirst;
+    uint8_t indexLast;
+    int16_t sum;
+    uint8_t size;
 };
 #endif
 /* -------------------------------------------------------------------------- */
@@ -146,12 +142,11 @@ struct SolderingStation {
     struct StationClock clock;
     struct SensorInfo *currentSensor;
     struct SensorInfo *sensors[SENSOR_COUNT];
-    // Smoothing(?):
+    // Smoothing v2.0:
     #ifdef SAMPLE_SMOOTHING
-    struct StationQueue queue;
+    struct SmoothingBuffer smoothingBuffer;        
     #endif
     // Timers:
-    struct TimerBounce timerBounce;
     struct Timer timerTemp;
     struct Timer timerCalSens;
     struct Timer timerCal;
@@ -159,5 +154,8 @@ struct SolderingStation {
     struct Timer timerInactive;
     struct Timer timerRegulate;
     // struct Timer timerClock;
+    #ifdef ENCODER_DEBOUNCE
+    struct TimerBounce timerBounce;
+    #endif
 };
 /* -------------------------------------------------------------------------- */

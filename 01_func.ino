@@ -5,7 +5,6 @@ void initSensorsInfo(struct SolderingStation &station) {
 
 	/* ----- SENSOR #1 (A1321) ----- */
 #ifdef SENSOR_EXISTS_01
-
     station.sensors[0] = &SENSOR_01;
 
     sprintf(SENSOR_01.name, SENSOR_01_NAME);
@@ -30,33 +29,30 @@ void initSensorsInfo(struct SolderingStation &station) {
 
     /* ----- SENSOR #3 (TK-12) ----- */
 #ifdef SENSOR_EXISTS_03
-
     station.sensors[2] = &SENSOR_03;
 
-    sprintf(SENSOR_03.name, "T245");
+    sprintf(SENSOR_03.name, SENSOR_03_NAME);
     SENSOR_03.tempRef     = SENSOR_TEMP_REF;
-    SENSOR_03.adcRef      = 415;
-    SENSOR_03.slopeLow    = 0.7932;
-    SENSOR_03.slopeHigh   = 0.7932;
-    SENSOR_03.calibration = 0;
+    SENSOR_03.adcRef      = SENSOR_03_ADC_REF;
+    SENSOR_03.slopeLow    = SENSOR_03_SLOPE_LOW;
+    SENSOR_03.slopeHigh   = SENSOR_03_SLOPE_HIGH;
+    SENSOR_03.calibration = SENSOR_03_CALIBRATION;
 #endif
 
     /* ----- SENSOR #4 (TK-16) ----- */
 #ifdef SENSOR_EXISTS_04
-
     station.sensors[3] = &SENSOR_04;
     
-    sprintf(SENSOR_04.name, "TK-X4");
+    sprintf(SENSOR_04.name, SENSOR_04_NAME);
     SENSOR_04.tempRef     = SENSOR_TEMP_REF;
-    SENSOR_04.adcRef      = 415;
-    SENSOR_04.slopeLow    = 0.7932;
-    SENSOR_04.slopeHigh   = 0.7932;
-    SENSOR_04.calibration = 0;
+    SENSOR_04.adcRef      = SENSOR_04_ADC_REF;
+    SENSOR_04.slopeLow    = SENSOR_04_SLOPE_LOW;
+    SENSOR_04.slopeHigh   = SENSOR_04_SLOPE_HIGH;
+    SENSOR_04.calibration = SENSOR_04_CALIBRATION;
 #endif
 
     /* ----- SENSOR #5 (TK-18) ----- */
 #ifdef SENSOR_EXISTS_05
-
     station.sensors[4] = &SENSOR_05;
     
     sprintf(SENSOR_05.name, "TK-X5");
@@ -90,15 +86,27 @@ void initTimersInfo(struct SolderingStation &station) {
     station.timerInactive.running        = true;
     // station.timerInactive.currentMillis  = millis();
 
+#ifdef ENCODER_DEBOUNCE
     station.timerBounce.time           = TIMER_BOUNCE;
     station.timerBounce.previousMicros = micros();
     station.timerBounce.encoderRead    = true;
+#endif
 
     station.timerRegulate.time = TEMP_READ_RATE;
 
     // station.timerClock.time           = TEMP_READ_RATE;
     // station.timerClock.previousMillis = millis();
 }
+/* -------------------------------------------------------------------------- */
+#ifdef SAMPLE_SMOOTHING
+void initSmoothingBuffer(struct SolderingStation &station) {
+    station.smoothingBuffer.size       = TEMP_SAMP_AVG;
+    station.smoothingBuffer.indexFirst = 0;
+    station.smoothingBuffer.indexLast  = station.smoothingBuffer.size - 1;
+    station.smoothingBuffer.sum        = 0;
+    // TODO - init array if there are problems with 'strange initial values'
+}
+#endif
 /* -------------------------------------------------------------------------- */
 void readPin_A() {
     readPins(Station);
@@ -125,6 +133,7 @@ void regulateTimer(struct Timer &timer, struct SolderingStation &station) {
     // Serial.println("regulate timer");
 }
 /* -------------------------------------------------------------------------- */
+#ifdef ENCODER_DEBOUNCE
 void regulateEncoderBounceTimer(struct TimerBounce &timer) {
     timer.currentMicros = micros();
 
@@ -138,6 +147,7 @@ void regulateEncoderBounceTimer(struct TimerBounce &timer) {
         return;
     }
 }
+#endif
 /* -------------------------------------------------------------------------- */
 void regulateTimerCalSens(struct Timer &timer) {
     timer.currentMillis = millis();
@@ -181,9 +191,9 @@ void resetTimerInactive(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void initModeDefault(struct SolderingStation &station) {
-    #ifdef SERIAL_MESSAGES_DEBUG
-        if (station.mode != MODE_DEFAULT) Serial.println("INIT Default mode");
-    #endif
+#ifdef SERIAL_MESSAGES_DEBUG
+    if (station.mode != MODE_DEFAULT) Serial.println("INIT Default mode");
+#endif
 
     station.timerCalSens.running = false;
     station.previousMode         = station.mode;
@@ -192,9 +202,9 @@ void initModeDefault(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void initModeSetTemp(struct SolderingStation &station) {
-    #ifdef SERIAL_MESSAGES_DEBUG
-        if (station.previousMode != MODE_SET_TEMP) Serial.println("INIT Set Temp");
-    #endif
+#ifdef SERIAL_MESSAGES_DEBUG
+    if (station.previousMode != MODE_SET_TEMP) Serial.println("INIT Set Temp");
+#endif
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SET_TEMP;
@@ -203,9 +213,9 @@ void initModeSetTemp(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void initModeBtnHold(struct SolderingStation &station) {
-    #ifdef SERIAL_MESSAGES_DEBUG
-    //    if (station.previousMode != MODE_BTN_HOLD) Serial.println("INIT Button down");
-    #endif
+#ifdef SERIAL_MESSAGES_DEBUG
+//    if (station.previousMode != MODE_BTN_HOLD) Serial.println("INIT Button down");
+#endif
 
     station.previousMode      = station.mode;
     station.mode              = MODE_BTN_HOLD;
@@ -213,9 +223,9 @@ void initModeBtnHold(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void initModeCalibration(struct SolderingStation &station) {
-    #ifdef SERIAL_MESSAGES_DEBUG
-        if (station.previousMode != MODE_SET_CAL) Serial.println("INIT Calibration");
-    #endif
+#ifdef SERIAL_MESSAGES_DEBUG
+    if (station.previousMode != MODE_SET_CAL) Serial.println("INIT Calibration");
+#endif
 
     // if (station.click) {
     //     station.timerCalSens.trigger = true;
@@ -232,9 +242,9 @@ void initModeCalibration(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void initModeSelectSensor(struct SolderingStation &station) {
-    #ifdef SERIAL_MESSAGES_DEBUG
-        if (station.previousMode != MODE_SEL_SENS) Serial.println("INIT Select sensor");
-    #endif
+#ifdef SERIAL_MESSAGES_DEBUG
+    if (station.previousMode != MODE_SEL_SENS) Serial.println("INIT Select sensor");
+#endif
 
     station.previousMode             = station.mode;
     station.mode                     = MODE_SEL_SENS;
@@ -276,8 +286,10 @@ void auxSerialWriteInfo(char *name, struct SolderingStation station) {
 // new (A = 3; B = 2): [ 0, -1,  1,  0,  1,  0,  0, -1,  -1,  0,  0,  1,  0,  1, -1,  0 ]
 /* ----------------------------------------------------------------------------------- */
 int8_t readTurn(struct SolderingStation &station) {
+#ifdef ENCODER_DEBOUNCE
     regulateEncoderBounceTimer(station.timerBounce);
     if (station.timerBounce.encoderRead == false) return 0;
+#endif
 
     static const int8_t turnDirectionTable[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0 };
     uint8_t pinsReadout;
@@ -287,8 +299,10 @@ int8_t readTurn(struct SolderingStation &station) {
     station.turnReadout >>= 2;
     station.turnReadout  |= pinsReadout;
 
+#ifdef ENCODER_DEBOUNCE
     station.timerBounce.previousMicros = micros();
     station.timerBounce.encoderRead    = false;
+#endif
 
     return turnDirectionTable[station.turnReadout];
 }
@@ -333,7 +347,7 @@ void readPins(struct SolderingStation &station) {
 /* -------------------------------------------------------------------------- */
 void updateStation(struct SolderingStation &station) {
     if (station.turnDirection == 0) return;
-    encoderTurn(Station);
+    encoderTurn(station);
     station.turnDirection = 0;
 }
 /* -------------------------------------------------------------------------- */
@@ -347,9 +361,9 @@ void encoderTurn(struct SolderingStation &station) {
         station.tempSet     = limitTempSet(station.tempSet, TEMP_SET_MIN, TEMP_SET_MAX);
         station.tempSetSave = station.tempSet;
         
-        #ifdef SERIAL_MESSAGES_INFO
-            auxSerialWriteInfo("Temperature", station);
-        #endif
+#ifdef SERIAL_MESSAGES_INFO
+        auxSerialWriteInfo("Temperature", station);
+#endif
         
         return;
     }
@@ -359,9 +373,9 @@ void encoderTurn(struct SolderingStation &station) {
         // station.previousCalibration = station.calibration;
         setCalibration(station);
         
-        #ifdef SERIAL_MESSAGES_INFO
-            auxSerialWriteInfo("Calibration", station);
-        #endif
+#ifdef SERIAL_MESSAGES_INFO
+        auxSerialWriteInfo("Calibration", station);
+#endif
         
         return;
     }
@@ -370,9 +384,9 @@ void encoderTurn(struct SolderingStation &station) {
         initModeSelectSensor(station);
         selectSensor(station);
 
-        #ifdef SERIAL_MESSAGES_INFO
-            auxSerialWriteInfo("Sensor", station);
-        #endif
+#ifdef SERIAL_MESSAGES_INFO
+        auxSerialWriteInfo("Sensor", station);
+#endif
 
         return;
     }
@@ -426,9 +440,9 @@ void killBeep() {
 void checkBuzzer(struct SolderingStation &station) {
     if (station.timerBuzzer > 0) {
         station.timerBuzzer--;
-        #ifdef SERIAL_MESSAGES_BUZZER
+#ifdef SERIAL_MESSAGES_BUZZER
         Serial.println(station.timerBuzzer);
-        #endif
+#endif
     } else {
         station.timerBuzzer = 0;
         killBeep();
@@ -437,49 +451,49 @@ void checkBuzzer(struct SolderingStation &station) {
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_Default(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    #ifdef OLED_DRAW
-        // Serial.println("Default draw");
-        // if (station.tempMeasured < TEMP_NO_TIP) {
-        if (station.tempSensor < TEMP_SENSOR_NO_TIP) {
-            drawDefault(station, display);
-        } else {
-            drawNoTip(station, display);
-        }
-    #endif
+#ifdef OLED_DRAW
+    // Serial.println("Default draw");
+    // if (station.tempMeasured < TEMP_NO_TIP) {
+    if (station.tempSensor < TEMP_SENSOR_NO_TIP) {
+        drawDefault(station, display);
+    } else {
+        drawNoTip(station, display);
+    }
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_SetTemp(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    regulateTimer(Station.timerTemp, station);
-    #ifdef OLED_DRAW
-        drawSetTemp(station, display);
-    #endif
+    regulateTimer(station.timerTemp, station);
+#ifdef OLED_DRAW
+    drawSetTemp(station, display);
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_BtnHold(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    regulateTimerCalSens(Station.timerCalSens);
-    #ifdef OLED_DRAW
-        drawDefault(station, display);
-    #endif
+    regulateTimerCalSens(station.timerCalSens);
+#ifdef OLED_DRAW
+    drawDefault(station, display);
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_SetCal(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    regulateTimer(Station.timerCal, station);
-    #ifdef OLED_DRAW
-        drawCalibrateSensor(station, display);
-    #endif
+    regulateTimer(station.timerCal, station);
+#ifdef OLED_DRAW
+    drawCalibrateSensor(station, display);
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_SelSens(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    regulateTimer(Station.timerSens, station);
-    #ifdef OLED_DRAW
-        drawSelectSensor(station, display);
-    #endif
+    regulateTimer(station.timerSens, station);
+#ifdef OLED_DRAW
+    drawSelectSensor(station, display);
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void regulateLoop_Inactive(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    #ifdef OLED_DRAW
-        drawInactive(station, display);
-    #endif
+#ifdef OLED_DRAW
+    drawInactive(station, display);
+#endif
 }
 /* -------------------------------------------------------------------------- */
 

@@ -1,18 +1,6 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
-void drawDemo(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    
-    display.clearDisplay();
-
-    // display.setFont(&FreeMono9pt7b);
-    display.setTextColor(WHITE);
-
-    display.drawRect(0, 0, 128, 64, WHITE);
-    
-    display.display();
-}
-/* -------------------------------------------------------------------------- */
 void drawDefault(struct SolderingStation &station, Adafruit_SH1106 &display) {
     
     display.clearDisplay();
@@ -184,36 +172,36 @@ void drawInactive(struct SolderingStation &station, Adafruit_SH1106 &display) {
 // }
 /* -------------------------------------------------------------------------- */
 void drawClock(struct SolderingStation &station, Adafruit_SH1106 &display) {
-    #ifdef DRAW_CLOCK
-        display.setCursor(0, 12);
-        display.setTextColor(WHITE);
-        display.setTextSize(1);
+#ifdef DRAW_CLOCK
+    display.setCursor(0, 12);
+    display.setTextColor(WHITE);
+    display.setTextSize(1);
         
-        if (station.clock.hour > 0) {
-            if (station.clock.hour < 10) display.print("0");
-            display.print(station.clock.hour);
-            display.print(":");
-        }
-
-        if (station.clock.minute < 10) display.print("0");
-        display.print(station.clock.minute);
+    if (station.clock.hour > 0) {
+        if (station.clock.hour < 10) display.print("0");
+        display.print(station.clock.hour);
         display.print(":");
+    }
 
-        if (station.clock.second < 10) display.print("0");
-        display.println(station.clock.second); 
-    #endif
+    if (station.clock.minute < 10) display.print("0");
+    display.print(station.clock.minute);
+    display.print(":");
+
+    if (station.clock.second < 10) display.print("0");
+    display.println(station.clock.second); 
+#endif
 }
 /* -------------------------------------------------------------------------- */
 void drawLed(struct SolderingStation &station, Adafruit_SH1106 &display) {
     if (station.isLedOn && station.mode != MODE_BTN_HOLD) {
-        #ifdef LED_ON_OLED_BIG
+#ifdef LED_ON_OLED_BIG
         display.drawCircle(COORD_X_LED, COORD_Y_LED, 8, WHITE);
         display.fillCircle(COORD_X_LED, COORD_Y_LED, 4, WHITE);
-        #endif
+#endif
 
-        #ifdef LED_ON_OLED_SMALL
+#ifdef LED_ON_OLED_SMALL
         display.fillCircle(COORD_X_LED, COORD_Y_LED, 2, WHITE);
-        #endif
+#endif
     }
 }
 /* -------------------------------------------------------------------------- */
@@ -266,4 +254,16 @@ void drawCalibrationInfo(struct SolderingStation &station, Adafruit_SH1106 &disp
         display.print(")");
     }
 }
+/* -------------------------------------------------------------------------- */
+// void drawDemo(struct SolderingStation &station, Adafruit_SH1106 &display) {
+    
+//     display.clearDisplay();
+
+//     // display.setFont(&FreeMono9pt7b);
+//     display.setTextColor(WHITE);
+
+//     display.drawRect(0, 0, 128, 64, WHITE);
+    
+//     display.display();
+// }
 /* -------------------------------------------------------------------------- */
