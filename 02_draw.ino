@@ -14,7 +14,8 @@ void drawDefault(struct SolderingStation &station, Adafruit_SH1106 &display) {
 
     drawCalibrationInfo(station, display);
     drawSensorInfo(station, display);
-    drawBigTemp(display, station.tempDisplay);
+    // drawBigTemp(display, station.tempDisplay);
+    drawBigTemp(display, station.tempMeasuredFinal);
     drawClock(station, display);
 
     display.drawCircle(124, COORD_Y_TEMP + 2, 2, WHITE);
@@ -147,7 +148,8 @@ void drawInactive(struct SolderingStation &station, Adafruit_SH1106 &display) {
     // drawCounter(display, counter);
     drawClock(station, display);
   
-    drawSmallTemp(display, station.tempDisplay);
+    // drawSmallTemp(display, station.tempDisplay);
+    drawSmallTemp(display, station.tempMeasuredFinal);
     drawLed(station, display);
     display.setCursor(COORD_X_TEMP, COORD_Y_TEMP);
     display.setTextColor(WHITE);

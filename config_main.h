@@ -9,7 +9,7 @@
 #define IRON_LIVE
 // #define DRAW_COUNTER
 #define DRAW_CLOCK
-#define SERIAL_MESSAGES_BUZZER
+// #define SERIAL_MESSAGES_BUZZER
 // #define SERIAL_MESSAGES_FPS
 // #define SERIAL_MESSAGES_DEBUG
 // #define SERIAL_MESSAGES_INFO
@@ -41,28 +41,28 @@
 #define TEMP_SET_MAX        420  // degrees Celsius
 #define TEMP_DEFAULT        250  // degrees Celsius
 #define TEMP_INACTIVE       200  // degrees Celsius
-#define TEMP_SENSOR_NO_TIP  1000 // degrees Celsius
 #define TEMP_DISPLAY_LIMIT  999  // degrees Celsius
 #define TEMP_TOLERANCE_UP   3    // degrees Celsius
 #define TEMP_TOLERANCE_DOWN 3    // degrees Celsius
-#define TEMP_DIFF_BEEP      25   // degrees Celsius
+// #define TEMP_DIFF_BEEP      25   // degrees Celsius
+// #define TEMP_SENSOR_NO_TIP  1000 // degrees Celsius
 // Moved to config_0x.h files:
 // #define TEMP_READ_RATE      100  // milliseconds
 // #define TEMP_SAMP_AVG       10   // if smoothing is active, this is the size of temp samples buffer
 //                                  // (note: value should be set according to TEMP_READ_RATE)
 // #define SENSOR_TEMP_REF     330  // degrees Celsius
 #define CALIBRATION_LIMIT   50   // degrees Celsius
-#define TURN_ACCELERATION   5    // steps (one "detent" eqauls this many degrees)
+#define TURN_ACCELERATION   5    // steps (one "detent" on the encoder eqauls this many degrees)
 /* Timers */
-#define TIMER_SET_T_DEF     800    // Default time (ms) for exiting set temp mode
+#define TIMER_SET_T_DEF     400    // Default time (ms) for exiting set temp mode
 #define TIMER_SET_C_DEF     1600   // Default time (ms) for exiting calibration mode
 #define TIMER_SEL_S_DEF     1600   // Default time (ms) for exiting select sensor mode
 #define TIMER_SENS_DEF      800    // Default time (ms) for entering select sensor mode
 #define TIMER_INACTIVE_DEF  900000 // Default time (ms) for entering inactive mode (15 min)
 #define TIMER_BUZZER_LONG   10     // Default time (loop counts) for buzzer duration
 #define TIMER_BUZZER_SHORT  1      // Default time (loop counts) for short buzzer beep
-#define TIMER_BOUNCE        40     // Default time (microseconds) between two consecutive
-                                   // encoder readouts
+// #define TIMER_BOUNCE        40     // Default time (microseconds) between two consecutive
+//                                    // encoder readouts
 /* Display */
 #define COORD_X_TEMP        48
 #define COORD_Y_TEMP        31
@@ -122,8 +122,8 @@ struct SolderingStation {
     uint8_t  isHeaterOn;
     uint8_t  isLedOn;
     int16_t  tempMeasured;
+    uint16_t tempMeasuredFinal; // previously: tempDisplay
     int16_t  previousTempMeasured;
-    uint16_t tempDisplay;
 #ifndef SAMPLE_SMOOTHING
     uint16_t previousTempDisplay;
 #endif

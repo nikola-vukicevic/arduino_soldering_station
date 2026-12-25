@@ -18,6 +18,7 @@ void getTempReadout(struct SolderingStation &station) {
     if (tick == false) return;
 
     // Serial.println("Read sensor");
+    // TODO: station.previousTempMeasured = station.tempMeasured;
     station.previousTempMeasured = station.tempMeasured;
     station.tempSensor           = analogRead(PIN_TEMPERATURE);
     station.tempMeasured         = mapSensToTemp(station.tempSensor, station.currentSensor);
@@ -28,7 +29,8 @@ void getTempReadout(struct SolderingStation &station) {
     if (station.tempMeasured > TEMP_DISPLAY_LIMIT) station.tempMeasured = 0;
 
     // Serial.println(abs(station.tempMeasured - station.previousTempMeasured));
-    if (abs(station.tempMeasured - station.previousTempMeasured) >= TEMP_DIFF_BEEP) {
+    // if (abs(station.tempMeasured - station.previousTempMeasured) >= TEMP_THRESHOLD_BEEP) {
+    if (abs(station.tempMeasured - station.previousTempMeasured) >= TEMP_THRESHOLD_BEEP) {
 #ifdef SERIAL_MESSAGES_BUZZER
         Serial.println("BOOM");
 #endif
@@ -43,8 +45,9 @@ void getTempReadout(struct SolderingStation &station) {
     // station.tempDisplay = station.tempMeasured;
 
 #ifndef SAMPLE_SMOOTHING    
-    station.previousTempDisplay          = station.tempDisplay;
+    station.previousTempDisplay = station.tempMeasuredFinal;
 #endif
+
     station.timerRegulate.previousMillis = station.timerRegulate.currentMillis;
 }
 /* -------------------------------------------------------------------------- */
@@ -65,6 +68,13 @@ void regulateSmoothingIndex(uint8_t &index, uint8_t lastPossibleIndex) {
 }
 
 void sampleSmoothing(struct SolderingStation &station) {
+    // Spikes caused by sensor imperfections won't be considered:
+    // TODO - this needs to be fixed (or dropped)
+    // if (abs(station.tempMeasured - station.previousTemp) > TEMP_THRESHOLD_SPIKE) station.tempMeasured = (station.tempMeasured + station.previousTemp) / 2;
+
+    // If there was no "spike", the new sample is added to the array and
+    // the oldest recorded sample is removed from the array:
+
     station.smoothingBuffer.sum -= station.smoothingBuffer.samples[station.smoothingBuffer.indexFirst];
     station.smoothingBuffer.sum += station.tempMeasured;
     
@@ -72,12 +82,13 @@ void sampleSmoothing(struct SolderingStation &station) {
     regulateSmoothingIndex(station.smoothingBuffer.indexLast,  station.smoothingBuffer.size - 1);
 
     station.smoothingBuffer.samples[station.smoothingBuffer.indexLast] = station.tempMeasured;
-    station.tempDisplay = station.smoothingBuffer.sum / station.smoothingBuffer.size;
+    station.tempMeasuredFinal = station.smoothingBuffer.sum / station.smoothingBuffer.size;
 }
 #else
 void sampleSmoothingSimple(struct SolderingStation &station) {
-    station.tempDisplay += station.tempMeasured;
-    station.tempDisplay /= 2;
+    station.tempMeasuredFinal = station.tempMeasured;
+    // station.tempDisplay += station.tempMeasured;
+    // station.tempDisplay /= 2;
 }
 #endif
 /* -------------------------------------------------------------------------- */
@@ -94,7 +105,7 @@ void calculateIronAndLed(struct SolderingStation &station) {
 
 #ifdef IRON_LIVE
     if (station.tempTrend > 0) {
-        if (station.tempMeasured <= station.tempSet + station.tempToleranceUp) {
+        if (station.tempMeasuredFinal <= station.tempSet + station.tempToleranceUp) {
             station.isHeaterOn = 1;
             station.isLedOn    = 1;
         } else {
@@ -102,13 +113,13 @@ void calculateIronAndLed(struct SolderingStation &station) {
             station.isLedOn    = 0;
         }
     } else {
-        if (station.tempMeasured > station.tempSet - station.tempToleranceDown) {
-            station.isHeaterOn = 0;
-            station.isLedOn    = 0;
-            return;
-        } else {
+        if (station.tempMeasuredFinal <= station.tempSet - station.tempToleranceDown) {
             station.isHeaterOn = 1;
             station.isLedOn    = 1;
+            return;
+        } else {
+            station.isHeaterOn = 0;
+            station.isLedOn    = 0;
             return;
         }
     }

@@ -7,7 +7,8 @@ void initSensorsInfo(struct SolderingStation &station) {
 #ifdef SENSOR_EXISTS_01
     station.sensors[0] = &SENSOR_01;
 
-    sprintf(SENSOR_01.name, SENSOR_01_NAME);
+    // sprintf(SENSOR_01.name, SENSOR_01_NAME);
+    snprintf_P(SENSOR_01.name, PSTR("%S"), SENSOR_01_NAME);
 	SENSOR_01.tempRef     = SENSOR_TEMP_REF;
     SENSOR_01.adcRef      = SENSOR_01_ADC_REF;
     SENSOR_01.slopeLow    = SENSOR_01_SLOPE_LOW; // 1.027; 1.0575;
@@ -19,7 +20,8 @@ void initSensorsInfo(struct SolderingStation &station) {
 #ifdef SENSOR_EXISTS_02
     station.sensors[1] = &SENSOR_02;
 
-    sprintf(SENSOR_02.name, SENSOR_02_NAME);
+    // sprintf(SENSOR_02.name, SENSOR_02_NAME);
+    snprintf_P(SENSOR_02.name, PSTR("%S"), SENSOR_02_NAME);
     SENSOR_02.tempRef     = SENSOR_TEMP_REF;
 	SENSOR_02.adcRef      = SENSOR_02_ADC_REF;
     SENSOR_02.slopeLow    = SENSOR_02_SLOPE_LOW;
@@ -31,7 +33,8 @@ void initSensorsInfo(struct SolderingStation &station) {
 #ifdef SENSOR_EXISTS_03
     station.sensors[2] = &SENSOR_03;
 
-    sprintf(SENSOR_03.name, SENSOR_03_NAME);
+    // sprintf(SENSOR_03.name, SENSOR_03_NAME);
+    snprintf_P(SENSOR_03.name, PSTR("%S"), SENSOR_03_NAME);
     SENSOR_03.tempRef     = SENSOR_TEMP_REF;
     SENSOR_03.adcRef      = SENSOR_03_ADC_REF;
     SENSOR_03.slopeLow    = SENSOR_03_SLOPE_LOW;
@@ -43,7 +46,8 @@ void initSensorsInfo(struct SolderingStation &station) {
 #ifdef SENSOR_EXISTS_04
     station.sensors[3] = &SENSOR_04;
     
-    sprintf(SENSOR_04.name, SENSOR_04_NAME);
+    // sprintf(SENSOR_04.name, SENSOR_04_NAME);
+    snprintf_P(SENSOR_04.name, PSTR("%S"), SENSOR_04_NAME);
     SENSOR_04.tempRef     = SENSOR_TEMP_REF;
     SENSOR_04.adcRef      = SENSOR_04_ADC_REF;
     SENSOR_04.slopeLow    = SENSOR_04_SLOPE_LOW;
@@ -55,7 +59,8 @@ void initSensorsInfo(struct SolderingStation &station) {
 #ifdef SENSOR_EXISTS_05
     station.sensors[4] = &SENSOR_05;
     
-    sprintf(SENSOR_05.name, "TK-X5");
+    // sprintf(SENSOR_05.name, "TK-X5");
+    snprintf_P(SENSOR_05.name, PSTR("%S"), SENSOR_05_NAME);
     SENSOR_05.tempRef     = SENSOR_TEMP_REF;
     SENSOR_05.adcRef      = 415;
     SENSOR_05.slopeLow    = 0.7932;
@@ -252,20 +257,20 @@ void initModeSelectSensor(struct SolderingStation &station) {
     station.timerSens.previousMillis = millis();
 }
 /* -------------------------------------------------------------------------- */
-void auxSerialWriteInfo(char *name, struct SolderingStation station) {
-    Serial.print("(");
-    Serial.print(station.mode);
-    Serial.print(") ");
-    Serial.print(name);
-    Serial.print(": ");
+// void auxSerialWriteInfo(char *name, struct SolderingStation station) {
+//     Serial.print("(");
+//     Serial.print(station.mode);
+//     Serial.print(") ");
+//     Serial.print(name);
+//     Serial.print(": ");
 
-    switch (station.mode) {
-        case MODE_SET_TEMP: Serial.println(station.tempSet);             break;
-        case MODE_SET_CAL:  Serial.println(station.userCalibration);     break;
-        case MODE_SEL_SENS: Serial.println(station.currentSensor->name); break;
-        default: break;
-    }
-}
+//     switch (station.mode) {
+//         case MODE_SET_TEMP: Serial.println(station.tempSet);             break;
+//         case MODE_SET_CAL:  Serial.println(station.userCalibration);     break;
+//         case MODE_SEL_SENS: Serial.println(station.currentSensor->name); break;
+//         default: break;
+//     }
+// }
 /* -------------------------------------------------------------------------- */
 // void auxSerialWriteDebug(char *name, int tick, struct SolderingStation station) {
 //     Serial.print("(");
@@ -454,7 +459,7 @@ void regulateLoop_Default(struct SolderingStation &station, Adafruit_SH1106 &dis
 #ifdef OLED_DRAW
     // Serial.println("Default draw");
     // if (station.tempMeasured < TEMP_NO_TIP) {
-    if (station.tempSensor < TEMP_SENSOR_NO_TIP) {
+    if (station.tempSensor < SENSOR_NO_TIP_VALUE) {
         drawDefault(station, display);
     } else {
         drawNoTip(station, display);

@@ -20,6 +20,9 @@ struct SensorInfo SENSOR_03;
 #ifdef SENSOR_EXISTS_04
 struct SensorInfo SENSOR_04;
 #endif
+#ifdef SENSOR_EXISTS_05
+struct SensorInfo SENSOR_05;
+#endif
 // struct StationClock Clock;
 uint32_t Counter, CounterFps, PreviousMilliseconds;
 /* -------------------------------------------------------------------------- */
@@ -34,7 +37,7 @@ void setup() {
     pinMode(PIN_ENCODER_SW,  INPUT);
     pinMode(PIN_HEATER,      OUTPUT);
     pinMode(PIN_BUZZER,      OUTPUT);
-    pinMode(PIN_TEMPERATURE, INPUT_PULLUP);
+    pinMode(PIN_TEMPERATURE, INPUT);
 
     // Fake VCC for v2:
     #ifdef FAKE_GROUND
@@ -47,7 +50,6 @@ void setup() {
     #endif
 
     // killBeep();
-
     // digitalWrite(PIN_BUZZER, LOW);
 
     attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), readPin_A, CHANGE);
@@ -81,6 +83,7 @@ void setup() {
     Station.tempToleranceDown    = TEMP_TOLERANCE_DOWN;
     Station.initMillis           = millis();
 
+    Wire.setWireTimeout(1000, true);
     wdt_enable(WDTO_2S);
 
     // delay(PWUP_DELAY);
