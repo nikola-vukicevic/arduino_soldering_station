@@ -1,8 +1,10 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
-#include "config_01.h"
-// #include "config_02.h"
+#define CONFIG_01
+#define STATION_WITH_BUTTONS
+// #include "config_01.h"
+#include "config_02.h"
 #include "config_main.h"
 /* -------------------------------------------------------------------------- */
 // Adafruit_SH1106G Display = Adafruit_SH1106G(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
@@ -38,6 +40,10 @@ void setup() {
     pinMode(PIN_HEATER,      OUTPUT);
     pinMode(PIN_BUZZER,      OUTPUT);
     pinMode(PIN_TEMPERATURE, INPUT);
+    #ifdef STATION_WITH_BUTTONS
+    pinMode(PIN_BUTTON_1,    INPUT_PULLUP);
+    pinMode(PIN_BUTTON_2,    INPUT_PULLUP);
+    #endif
 
     // Fake VCC for v2:
     #ifdef FAKE_GROUND
@@ -52,8 +58,8 @@ void setup() {
     // killBeep();
     // digitalWrite(PIN_BUZZER, LOW);
 
-    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), readPin_A, CHANGE);
-    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_B), readPin_B, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), readEncoderPin_A, CHANGE);
+    attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_B), readEncoderPin_B, CHANGE);
 
     initTimersInfo(Station);
     initSensorsInfo(Station);
@@ -94,13 +100,19 @@ void setup() {
 }
 /* -------------------------------------------------------------------------- */
 void loop() {
+#ifdef SERIAL_MESSAGES_FPS
     getFps(CounterFps, PreviousMilliseconds, 1000);  
+#endif
 
     Station.click = !(PIND & MASK_PIN_ENC_SW); // !digitalRead(PIN_K);
     
     if (Station.click == 1 || Station.previousClick == 1) {
-        readPins(Station); // All button events handled here
-    }    
+        readEncoderPins(Station); // All button events handled here
+    }
+
+#ifdef STATION_WITH_BUTTONS
+    readButtons(Station);
+#endif
 
     updateStation(Station);
 

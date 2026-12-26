@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------------------- */
 // Copyright (c) Nikola Vukićević 2025.
 /* -------------------------------------------------------------------------- */
-void getFps(unsigned long &counter, unsigned long &previousMilliseconds, unsigned g) {
 #ifdef SERIAL_MESSAGES_FPS
+void getFps(unsigned long &counter, unsigned long &previousMilliseconds, unsigned g) {
     unsigned milliseconds = millis();
     counter++;
     
@@ -15,8 +15,8 @@ void getFps(unsigned long &counter, unsigned long &previousMilliseconds, unsigne
         previousMilliseconds = milliseconds;
         counter              = 0;
     }
-#endif
 }
+#endif
 /* -------------------------------------------------------------------------- */
 void regulateClock(struct SolderingStation &station) {
     int t  = (millis() - station.initMillis) / 1000;

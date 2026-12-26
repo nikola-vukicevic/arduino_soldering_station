@@ -13,6 +13,10 @@
 #define TIMER_BOUNCE           3000 // Default time (microseconds) between two consecutive
                                     // encoder readouts
 /* -------------------------------------------------------------------------- */
+#define PIN_BUTTON_1           5
+#define PIN_BUTTON_2           6
+#define MASK_PIN_BTN_1         0b00100000  // set according to value of PIN_BUTTON_1
+#define MASK_PIN_BTN_2         0b01000000  // set accordint to value of PIN_BUTTON_2
 #define PIN_BUZZER             A3  // Piezo buzzer
 /* -------------------------------------------------------------------------- */
 /* Display */

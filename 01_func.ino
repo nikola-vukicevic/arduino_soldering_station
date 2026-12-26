@@ -113,13 +113,13 @@ void initSmoothingBuffer(struct SolderingStation &station) {
 }
 #endif
 /* -------------------------------------------------------------------------- */
-void readPin_A() {
-    readPins(Station);
+void readEncoderPin_A() {
+    readEncoderPins(Station);
     wdt_reset();
 }
 /* -------------------------------------------------------------------------- */
-void readPin_B() {
-    readPins(Station);
+void readEncoderPin_B() {
+    readEncoderPins(Station);
     wdt_reset();
 }
 /* -------------------------------------------------------------------------- */
@@ -312,7 +312,7 @@ int8_t readTurn(struct SolderingStation &station) {
     return turnDirectionTable[station.turnReadout];
 }
 /* -------------------------------------------------------------------------- */
-void readPins(struct SolderingStation &station) {
+void readEncoderPins(struct SolderingStation &station) {
     station.turnDirection += readTurn(station);
     // station.acc =  correct_acc(station.tempSet, station.acc, station.accGranica, ACC_1, ACC_2);
 
@@ -350,7 +350,35 @@ void readPins(struct SolderingStation &station) {
     station.previousClick = station.click;
 }
 /* -------------------------------------------------------------------------- */
+#ifdef STATION_WITH_BUTTONS
+void readButtons(struct SolderingStation &station) {
+    station.button1 = (PIND & MASK_PIN_BTN_1); // no need for bit shifting since press means "LOW"
+    station.button2 = (PIND & MASK_PIN_BTN_2); // no need for bit shifting since press means "LOW"
+}
+#endif
+/* -------------------------------------------------------------------------- */
+#ifdef STATION_WITH_BUTTONS
+void reactToButtons(struct SolderingStation &station) {
+    if (station.button1 == LOW) {
+        station.tempSet     = TEMP_PRESET_1;
+        station.tempSetSave = station.tempSet;
+        initModeSetTemp(station);
+        return;
+    }
+
+    if (station.button2 == HIGH) {
+        station.tempSet     = TEMP_PRESET_2;
+        station.tempSetSave = station.tempSet;
+        initModeSetTemp(station);
+        return;
+    }
+}
+#endif
+/* -------------------------------------------------------------------------- */
 void updateStation(struct SolderingStation &station) {
+#ifdef STATION_WITH_BUTTONS
+    reactToButtons(station);
+#endif
     if (station.turnDirection == 0) return;
     encoderTurn(station);
     station.turnDirection = 0;

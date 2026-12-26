@@ -4,7 +4,7 @@
 #define SAMPLE_SMOOTHING
 #define ENCODER_DEBOUNCE
 #define TEMP_READ_RATE         100  // milliseconds
-#define TEMP_SAMP_AVG          10   // if smoothing is active, this is the size of temp samples buffer
+#define TEMP_SAMP_AVG          50   // if smoothing is active, this is the size of temp samples buffer
                                     // (note: value should be set according to TEMP_READ_RATE)
 #define TEMP_THRESHOLD_BEEP    50   // degrees Celsius
 #define TEMP_THRESHOLD_SPIKE   5    // degrees Celsius
@@ -13,6 +13,10 @@
 #define TIMER_BOUNCE           3000 // Default time (microseconds) between two consecutive
                                     // encoder readouts
 /* -------------------------------------------------------------------------- */
+#define PIN_BUTTON_1           6
+#define PIN_BUTTON_2           7
+#define MASK_PIN_BTN_1         0b01000000  // set according to value of PIN_BUTTON_1
+#define MASK_PIN_BTN_2         0b10000000  // set accordint to value of PIN_BUTTON_2
 #define FAKE_GROUND            7
 #define PIN_BUZZER             8   // Piezo buzzer
 #define FAKE_VCC               9
